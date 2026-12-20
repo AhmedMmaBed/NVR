@@ -1,0 +1,90 @@
+# Onz View mobile (Flutter): analyze, test and build a debug APK for
+# Android on every push that touches mobile/. The APK is attached to a
+# pre-release tagged mobile-v0.1.<run>, which never becomes "latest", so
+# the desktop release links stay as they are.
+#
+# Release APK / AAB: not built until a signing key is configured as
+# repository secrets (see docs/MOBILE_BUILD_GUIDE.md). iOS needs macOS +
+# Xcode + an Apple developer account and is not built here.
+name: Mobile (Android)
+
+on:
+  push:
+    branches:
+      - claude/vigilant-galileo-loglk6
+      - claude/elegant-carson-8p2eo2
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write # tag + pre-release with the APK
+
+concurrency:
+  group: mobile
+  cancel-in-progress: false
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build debug APK
+        run: |
+          VERSION="0.1.${GITHUB_RUN_NUMBER}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          flutter build apk --debug --build-name "$VERSION" --build-number "$GITHUB_RUN_NUMBER" \
+            --dart-define=ONZ_VERSION="$VERSION"
+          mkdir -p ../dist
+          cp build/app/outputs/flutter-apk/app-debug.apk "../dist/OnzView-mobile-v${VERSION}-debug.apk"
+          (cd ../dist && sha256sum *.apk > SHA256SUMS.txt)
+          ls -la ../dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OnzView-mobile-${{ env.VERSION }}
+          path: dist/*
+
+      - name: Pre-release
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: .
+        run: |
+          TAG="mobile-v${VERSION}"
+          cat > notes.md <<NOTES
+          Onz View mobile ${VERSION} — Android debug build (local mode).
+
+          - Install: copy the APK to the phone and allow "install unknown apps".
+          - Debug build: signed with the Android debug key, not for the Play Store.
+          - Branch: ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}.
+          - Not yet verified on a physical phone with a real NVR.
+          - iOS: not built (needs macOS/Xcode).
+          NOTES
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Onz View mobile ${VERSION} (Android debug)" \
+            --notes-file notes.md --prerelease --latest=false

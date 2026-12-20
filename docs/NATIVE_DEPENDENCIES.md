@@ -22,3 +22,5 @@
 - **IBM Plex Sans Arabic** (Arabic subset, weights 400/500/600/700): SIL Open Font License 1.1, https://github.com/IBM/plex
 
 Both files come from Google Fonts. The OFL allows embedding and redistribution with software; the fonts must not be sold on their own.
+
+The mobile app (`mobile/assets/fonts`) bundles the same two families as full TTF files (Inter 400–700, IBM Plex Sans Arabic 400–700), same licence. Its video player is media_kit, which ships libmpv/FFmpeg builds per platform: the same licence review as the desktop applies (PRODUCT_PLAN.md).

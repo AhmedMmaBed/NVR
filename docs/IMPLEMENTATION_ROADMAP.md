@@ -31,16 +31,38 @@ working; database migrations only add.
   (code path; needs a real NVR to verify)
 - ⬜ Regression on real NVRs (needs site access)
 
-## Phase 2 — Flutter mobile MVP ⬜ (⛔ partially)
-Needs a network API first: the desktop API is in-process only.
-- ⬜ Network API in Go (HTTPS, token auth, same permissions/audit) —
-  the "central server + clients" step discussed earlier
-- ⬜ Flutter app skeleton (Riverpod, GoRouter, secure storage, l10n, RTL)
-- ⬜ Local mode: direct to NVRs on the LAN (ISAPI/RTSP from Dart/Go core)
-- ⬜ Player: evaluate media_kit (libmpv) / platform players for RTSP
-  H.264/H.265 on Android and iOS
-- ⛔ Android build: no Flutter/Android SDK in this environment — CI job on
-  GitHub Actions instead
+## Phase 2 — Flutter mobile MVP 🟨
+Decision: the first mobile release is a standalone **local-mode** client
+that talks to NVRs directly (same ISAPI/RTSP rules as the desktop), so it
+needs no desktop network API and no Onz cloud. See MOBILE_ARCHITECTURE.md.
+- ✅ Flutter app in `mobile/` (Riverpod, GoRouter, secure storage,
+  Arabic/English with RTL, Onz theme with bundled Inter + IBM Plex Sans Arabic)
+- ✅ Dart ISAPI client ported from the Go connector: digest auth,
+  deviceInfo, cameras with the device's stream mapping, device time offset,
+  paged recording search (with the recordType fallback); HTTPS with
+  trust-on-first-use certificate pinning
+- ✅ Devices: add/edit by IP, domain or VPN address (tested before
+  saving), virtualized camera list with search, favourites, cached list
+  when the NVR is unreachable
+- ✅ Live 1/4/9/16 (capped by setting) with media_kit (libmpv): sub stream
+  in grids, main stream full screen, pinch zoom, sound, snapshot, status
+  overlay (resolution, connection type, reconnecting), backoff reconnect,
+  players released in background / hidden tabs / under full screen
+- ✅ Playback: day picker, ISAPI search, 24 h timeline, seek, ±30 s,
+  pause; recordings stay on the NVR
+- ✅ Settings: language, Wi-Fi / mobile-data quality, max streams,
+  hardware decoding, privacy, about
+- ✅ Tests: 21 (digest RFC vector, fake NVR with real digest, parsing,
+  time conversion, storage, paging, widget smoke test in Arabic RTL)
+- ✅ CI: `.github/workflows/mobile.yml` builds a debug APK and attaches it
+  to a `mobile-v0.1.N` pre-release
+- ⬜ Real-phone + real-NVR validation (H.265 decode, 16 tiles, battery)
+- ⬜ Network discovery on the phone (SADP/ONVIF multicast; needs the
+  Android multicast lock and the iOS multicast entitlement)
+- ⬜ Desktop↔mobile QR pairing and shared views: need the desktop network
+  API (short-lived single-use token), still to build
+- ⬜ Multi-camera synchronized playback, export, PTZ, events/push
+- ⬜ Release APK/AAB: needs a signing key in repository secrets (owner)
 - ⛔ iOS build: requires macOS + Xcode + Apple developer account (owner)
 
 ## Phase 3 — Manufacturer P2P ⛔
@@ -67,7 +89,7 @@ security audit, performance report on real hardware, distribution.
 Done: SYSTEM_ARCHITECTURE, SMART_CONNECTION_MANAGER, CONNECTION_FLOW,
 DEVICE_CAPABILITY_MATRIX, MANUFACTURER_LICENSE_REQUIREMENTS,
 DATABASE_MIGRATIONS, KNOWN_LIMITATIONS, IMPLEMENTATION_ROADMAP,
-SECURITY_MODEL.
+SECURITY_MODEL, MOBILE_ARCHITECTURE, MOBILE_BUILD_GUIDE.
 Written with their phase: MANUFACTURER_SDK_INTEGRATION (3),
-MOBILE_ARCHITECTURE and MOBILE_BUILD_GUIDE (2), GATEWAY_DEPLOYMENT (4),
+GATEWAY_DEPLOYMENT (4),
 P2P_INFRASTRUCTURE (5), PERFORMANCE_TEST_REPORT (needs real hardware).

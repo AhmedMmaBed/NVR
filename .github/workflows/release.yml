@@ -17,6 +17,8 @@ on:
     paths-ignore:
       - "docs/**"
       - "**/*.md"
+      - "mobile/**" # the phone app has its own workflow (mobile.yml)
+      - ".github/workflows/mobile.yml"
   workflow_dispatch:
     inputs:
       bump:
