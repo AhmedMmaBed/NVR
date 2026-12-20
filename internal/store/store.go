@@ -113,6 +113,34 @@ var migrations = []string{
 	);
 	CREATE INDEX events_ts ON events(ts);
 	CREATE INDEX events_open ON events(status, ts);`,
+	// v7: Smart Connection Manager profiles. Existing devices get one
+	// profile built from their current address on first start
+	// (scm.Repo.EnsureDefaults, origin 'device': it follows the device's
+	// address when that is edited); the devices table is left as it is so an
+	// older build can still open this database.
+	`CREATE TABLE connection_profiles (
+		id TEXT PRIMARY KEY,
+		device_id TEXT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
+		type TEXT NOT NULL,
+		host TEXT NOT NULL DEFAULT '',
+		http_port INTEGER NOT NULL DEFAULT 0,
+		rtsp_port INTEGER NOT NULL DEFAULT 0,
+		https INTEGER NOT NULL DEFAULT 0,
+		serial TEXT NOT NULL DEFAULT '',
+		cloud_ref TEXT NOT NULL DEFAULT '',
+		cred_ref TEXT NOT NULL DEFAULT '',
+		priority INTEGER NOT NULL DEFAULT 0,
+		enabled INTEGER NOT NULL DEFAULT 1,
+		timeout_ms INTEGER NOT NULL DEFAULT 0,
+		max_sessions INTEGER NOT NULL DEFAULT 0,
+		unsupported TEXT NOT NULL DEFAULT '',
+		entitlement TEXT NOT NULL DEFAULT '',
+		last_ok TEXT NOT NULL DEFAULT '',
+		last_failure TEXT NOT NULL DEFAULT '',
+		avg_latency_ms INTEGER NOT NULL DEFAULT 0,
+		origin TEXT NOT NULL DEFAULT ''
+	);
+	CREATE INDEX connection_profiles_device ON connection_profiles(device_id, priority);`,
 }
 
 // Open opens (or creates) the database at path; use ":memory:" in tests.

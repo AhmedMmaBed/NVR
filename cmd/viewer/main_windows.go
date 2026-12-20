@@ -23,6 +23,7 @@ import (
 	"github.com/ammarnabileg/nvr/internal/health"
 	"github.com/ammarnabileg/nvr/internal/media"
 	_ "github.com/ammarnabileg/nvr/internal/provider/hikvision" // registers the connector
+	"github.com/ammarnabileg/nvr/internal/scm"
 	"github.com/ammarnabileg/nvr/internal/store"
 	"github.com/ammarnabileg/nvr/internal/ui"
 	"github.com/ammarnabileg/nvr/internal/webui"
@@ -57,6 +58,11 @@ func main() {
 		fatal(dir, "database", err)
 	}
 	defer db.Close()
+	if n, err := (scm.Repo{DB: db}).EnsureDefaults(); err != nil {
+		log.Printf("connection profiles: %v", err)
+	} else if n > 0 {
+		log.Printf("connection profiles: created %d from existing devices", n)
+	}
 	authSvc := auth.New(db)
 	hasUsers, _ := authSvc.HasUsers()
 	// The classic UI has no sign-in: once accounts exist it must never be used.

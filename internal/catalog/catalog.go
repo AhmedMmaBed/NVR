@@ -14,6 +14,7 @@ import (
 
 	"github.com/ammarnabileg/nvr/internal/credentials"
 	"github.com/ammarnabileg/nvr/internal/provider"
+	"github.com/ammarnabileg/nvr/internal/scm"
 )
 
 type Device struct {
@@ -93,7 +94,11 @@ func (s *Service) SaveDevice(d *Device, password string) error {
 		model=excluded.model,serial=excluded.serial,firmware=excluded.firmware,last_sync=excluded.last_sync,last_error=excluded.last_error`,
 		d.ID, d.Name, d.Vendor, d.Host, d.HTTPPort, d.RTSPPort, d.HTTPS, d.Username, d.SecretRef,
 		d.ClockAuto, d.ClockOffsetMin, d.ClockWireUTC, d.Model, d.Serial, d.Firmware, d.LastSync, d.LastError)
-	return err
+	if err != nil {
+		return err
+	}
+	// keep the device's own connection profile in step (Smart Connection Manager)
+	return scm.Repo{DB: s.db}.SyncDevice(d.ID)
 }
 
 func (s *Service) DeleteDevice(id string) error {
