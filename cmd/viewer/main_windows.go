@@ -15,6 +15,7 @@ import (
 	"unsafe"
 
 	"github.com/ammarnabileg/nvr/internal/auth"
+	"github.com/ammarnabileg/nvr/internal/buildinfo"
 	"github.com/ammarnabileg/nvr/internal/catalog"
 	"github.com/ammarnabileg/nvr/internal/credentials"
 	"github.com/ammarnabileg/nvr/internal/diag"
@@ -38,7 +39,7 @@ func main() {
 		log.SetOutput(diag.RedactingWriter{W: io.MultiWriter(f)})
 	}
 	defer crashGuard(dir)
-	log.Printf("starting NVR Viewer, data dir %s", dir)
+	log.Printf("starting NVR Viewer %s, data dir %s", buildinfo.Version, dir)
 	if v := os.Getenv("NVR_HWDEC"); v != "" { // e.g. "no" to force software, "d3d11va"
 		media.HWDec = v
 	}

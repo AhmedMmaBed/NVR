@@ -13,6 +13,7 @@ import (
 
 	"github.com/jchv/go-webview2/webviewloader"
 
+	"github.com/ammarnabileg/nvr/internal/buildinfo"
 	"github.com/ammarnabileg/nvr/internal/diag"
 	"github.com/ammarnabileg/nvr/internal/media"
 )
@@ -37,8 +38,8 @@ func (a *App) exportDiagnostics(report string) (string, error) {
 	}
 	wv, _ := webviewloader.GetInstalledVersion()
 	host, _ := os.Hostname()
-	add("system.txt", fmt.Sprintf("time=%s\nos=%s/%s cpus=%d\nhost=%s\nwebview2=%s\nhwdec=%s\nmediaErr=%v\n",
-		time.Now().Format(time.RFC3339), runtime.GOOS, runtime.GOARCH, runtime.NumCPU(), host, wv,
+	add("system.txt", fmt.Sprintf("version=%s\ntime=%s\nos=%s/%s cpus=%d\nhost=%s\nwebview2=%s\nhwdec=%s\nmediaErr=%v\n",
+		buildinfo.Version, time.Now().Format(time.RFC3339), runtime.GOOS, runtime.GOARCH, runtime.NumCPU(), host, wv,
 		media.EffectiveHWDec(), a.MediaErr))
 	add("diagnostics.txt", report)
 	var b strings.Builder

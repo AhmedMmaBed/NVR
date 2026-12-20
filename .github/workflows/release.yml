@@ -1,0 +1,148 @@
+# Builds NVR Viewer for Windows, runs the tests, bumps the version and
+# publishes a GitHub Release with the zip (NVRViewer.exe, NVRViewer-debug.exe,
+# nvrprobe.exe, libmpv-2.dll).
+#
+# Version = latest tag vX.Y.Z + bump:
+#   - every push to the branches below: patch (0.1.4 -> 0.1.5)
+#   - "Run workflow" button (Actions tab): choose patch / minor / major
+# Pushes from a branch that is not the repository's default branch are
+# published as pre-releases. Docs-only pushes and "[skip ci]" commits do not release.
+name: Build and release (Windows)
+
+on:
+  push:
+    branches:
+      - claude/vigilant-galileo-loglk6
+      - claude/elegant-carson-8p2eo2
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version part to increase"
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      prerelease:
+        description: "Mark as pre-release"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # create the tag and the release
+
+concurrency:
+  group: release # one at a time, so two pushes never take the same version
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags are needed to find the last version
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Next version
+        id: ver
+        run: |
+          git fetch --tags --force
+          $last = git tag --list "v*" --sort=-v:refname | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' } | Select-Object -First 1
+          $bump = "${{ inputs.bump }}"; if (-not $bump) { $bump = "patch" }
+          if (-not $last) {
+            $next = "0.1.0"   # first release
+          } else {
+            $p = $last.TrimStart("v").Split(".") | ForEach-Object { [int]$_ }
+            switch ($bump) {
+              "major" { $next = "$($p[0]+1).0.0" }
+              "minor" { $next = "$($p[0]).$($p[1]+1).0" }
+              default { $next = "$($p[0]).$($p[1]).$($p[2]+1)" }
+            }
+          }
+          $pre = "${{ inputs.prerelease }}" -eq "true" -or "${{ github.ref_name }}" -ne "${{ github.event.repository.default_branch }}"
+          Write-Host "last=$last bump=$bump next=$next prerelease=$pre"
+          "version=$next" >> $env:GITHUB_OUTPUT
+          "prerelease=$($pre.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+
+      - name: Tests
+        run: go test ./...
+
+      - name: Get libmpv-2.dll (video engine)
+        run: |
+          $rel = gh api repos/shinchiro/mpv-winbuild-cmake/releases/latest | ConvertFrom-Json
+          # plain x86_64 build (not -v3, which needs a newer CPU)
+          $asset = $rel.assets | Where-Object { $_.name -match '^mpv-dev-x86_64-\d{8}-git-[0-9a-f]+\.7z$' } | Select-Object -First 1
+          if (-not $asset) { throw "no mpv-dev-x86_64 asset in the latest shinchiro release" }
+          Invoke-WebRequest $asset.browser_download_url -OutFile "$env:RUNNER_TEMP\mpv.7z"
+          7z x "$env:RUNNER_TEMP\mpv.7z" "-o$env:RUNNER_TEMP\mpv" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "7z extraction failed" }
+          $dll = Get-ChildItem "$env:RUNNER_TEMP\mpv" -Recurse -Filter libmpv-2.dll | Select-Object -First 1
+          if (-not $dll) { throw "libmpv-2.dll not inside $($asset.name)" }
+          Copy-Item $dll.FullName build\windows\native\libmpv-2.dll
+          "$($asset.name)" | Set-Content "$env:RUNNER_TEMP\libmpv-source.txt"
+          Write-Host "libmpv from $($asset.name)"
+
+      - name: Build
+        run: ./build/windows/build.ps1 -Version ${{ steps.ver.outputs.version }}
+
+      - name: Check the binaries
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          foreach ($f in "NVRViewer.exe", "NVRViewer-debug.exe", "nvrprobe.exe", "libmpv-2.dll") {
+            if (-not (Test-Path "dist\NVRViewer\$f")) { throw "$f missing from the build" }
+          }
+          $fv = (Get-Item dist\NVRViewer\NVRViewer.exe).VersionInfo.ProductVersion
+          if ($fv -ne $v) { throw "NVRViewer.exe says version '$fv', expected '$v'" }
+          Write-Host "NVRViewer.exe version $fv"
+
+      - name: Package
+        id: pkg
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          $zip = "NVRViewer-v$v-win-x64.zip"
+          Copy-Item README.md dist\NVRViewer\
+          Compress-Archive -Path dist\NVRViewer\* -DestinationPath $zip -Force
+          $sums = Get-ChildItem dist\NVRViewer\*.exe, dist\NVRViewer\*.dll, $zip |
+            ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+          $sums | Set-Content SHA256SUMS.txt
+          "zip=$zip" >> $env:GITHUB_OUTPUT
+
+      - name: Publish release
+        run: |
+          $v = "v${{ steps.ver.outputs.version }}"
+          $mpv = Get-Content "$env:RUNNER_TEMP\libmpv-source.txt"
+          $notes = @"
+          **NVR Viewer $v** (Windows x64)
+
+          Download ``${{ steps.pkg.outputs.zip }}``, extract it to a folder, run ``NVRViewer.exe``.
+          ``NVRViewer-debug.exe`` is the same app with a console window that shows errors (send its output when reporting a problem).
+
+          - Branch: ``${{ github.ref_name }}``, commit ``${{ github.sha }}``
+          - Video engine: $mpv
+          - Needs Microsoft Edge WebView2 Runtime (included in Windows 10/11) and a GPU driver or the Vulkan Runtime (``vulkan-1.dll``).
+          "@
+          $ghArgs = @("release", "create", $v, "${{ steps.pkg.outputs.zip }}", "SHA256SUMS.txt",
+                    "--target", "${{ github.sha }}", "--title", "NVR Viewer $v",
+                    "--notes", $notes, "--generate-notes")
+          if ("${{ steps.ver.outputs.prerelease }}" -eq "true") { $ghArgs += "--prerelease" }
+          gh @ghArgs
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
+
+      - name: Keep the build on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-output
+          path: dist/NVRViewer
+          if-no-files-found: ignore
