@@ -311,6 +311,7 @@ header{background:linear-gradient(180deg,#0b1a2e,#081424)}
     <button id="bDups" data-i="dup.btn"></button>
     <button id="bModels" data-i="mdl.btn"></button>
     <button id="bInventory" data-i="inv.btn"></button>
+    <button id="bScan" data-i="scan.btn"></button>
     <div class="sec" data-i="dev.list"></div>
     <div class="list grow" id="dlist"></div>
   </aside>
@@ -410,6 +411,13 @@ const I18N = {
     'bk.confirmQ': 'استرجاع هذه النسخة؟', 'bk.restore': 'استرجاع', 'bk.staged': 'النسخة جاهزة', 'bk.restart': 'أغلق البرنامج وافتحه من جديد لتطبيق النسخة. حتى ذلك الحين يعمل البرنامج بالبيانات الحالية.',
     'lv.audio': 'صوت الكاميرا المحددة (كاميرا واحدة في كل مرة)', 'lv.vol': 'مستوى الصوت', 'lv.dzIn': 'تكبير رقمي للكاميرا المحددة', 'lv.dzOut': 'تصغير رقمي', 'lv.full': 'ملء الشاشة (F11، الخروج Esc)',
     'lv.audioHint': 'إن لم تسمع شيئًا: الصوت غير مفعّل على الكاميرا (Video/Audio ← Stream Type: Video&Audio)',
+    'scan.btn': '🔍 فحص الشبكة عن أجهزة NVR', 'scan.busy': 'جارٍ فحص الشبكة… (بضع ثوانٍ)', 'scan.title': 'أجهزة على الشبكة ({0})',
+    'scan.onlyRec': 'أجهزة التسجيل فقط (NVR/DVR)', 'scan.type': 'النوع', 'scan.model': 'الموديل', 'scan.ip': 'IP', 'scan.serial': 'السيريال',
+    'scan.ch': 'قنوات', 'scan.fw': 'Firmware', 'scan.add': 'إضافة', 'scan.added': 'مضاف: {0}', 'scan.inactive': 'غير مفعّل',
+    'scan.inactiveTip': 'الجهاز غير مفعّل: فعّله أولًا (كلمة مرور admin) من متصفح أو أداة SADP ثم افحص مرة أخرى',
+    'scan.kind': {nvr: 'NVR', dvr: 'DVR', camera: 'كاميرا', unknown: 'غير معروف'}, 'scan.none': 'لم يُعثر على أجهزة.',
+    'scan.note': 'الفحص يرسل استعلامًا فقط (SADP و ONVIF) ولا يغيّر أي إعداد ولا يرسل كلمات مرور. يجد الأجهزة على نفس الشبكة (VLAN) فقط؛ الأجهزة خلف راوتر أضفها يدويًا. إذا ظهر طلب من جدار حماية ويندوز اختر «سماح».',
+    'scan.again': 'فحص مرة أخرى',
     'inv.btn': 'تقرير الأجهزة والكاميرات', 'inv.saved': 'تم حفظ التقرير على سطح المكتب: {0} (ونسخة Excel .csv)',
     'mdl.btn': 'موديلات الكاميرات', 'mdl.title': 'موديلات الكاميرات ({0})', 'mdl.model': 'الموديل', 'mdl.count': 'العدد', 'mdl.devices': 'الأجهزة', 'mdl.ptz': 'PTZ',
     'mdl.hint': 'علّم على الموديل الـPTZ. كل الكاميرات بهذا الموديل ستظهر بعلامة PTZ وفي فلتر «PTZ فقط».', 'mdl.byName': 'معروف أنه PTZ من اسم الموديل', 'mdl.unknown': '(الجهاز لم يرسل الموديل)',
@@ -544,6 +552,13 @@ const I18N = {
     'bk.confirmQ': 'Restore this backup?', 'bk.restore': 'Restore', 'bk.staged': 'Backup ready', 'bk.restart': 'Close and reopen the app to apply it. Until then the app keeps using the current data.',
     'lv.audio': 'Sound of the selected camera (one at a time)', 'lv.vol': 'Volume', 'lv.dzIn': 'Digital zoom in (selected camera)', 'lv.dzOut': 'Digital zoom out', 'lv.full': 'Full screen (F11, Esc to exit)',
     'lv.audioHint': 'No sound? Audio is off on the camera (Video/Audio → Stream Type: Video&Audio)',
+    'scan.btn': '🔍 Scan network for NVRs', 'scan.busy': 'Scanning the network… (a few seconds)', 'scan.title': 'Devices on the network ({0})',
+    'scan.onlyRec': 'Recorders only (NVR/DVR)', 'scan.type': 'Type', 'scan.model': 'Model', 'scan.ip': 'IP', 'scan.serial': 'Serial number',
+    'scan.ch': 'Channels', 'scan.fw': 'Firmware', 'scan.add': 'Add', 'scan.added': 'Added: {0}', 'scan.inactive': 'Not activated',
+    'scan.inactiveTip': 'Device not activated: activate it first (admin password) from a browser or the SADP tool, then scan again',
+    'scan.kind': {nvr: 'NVR', dvr: 'DVR', camera: 'Camera', unknown: 'Unknown'}, 'scan.none': 'No devices found.',
+    'scan.note': 'The scan only sends discovery queries (SADP and ONVIF); it changes nothing and sends no passwords. It finds devices on the same network segment (VLAN) only; add devices behind a router manually. If Windows Firewall asks, choose Allow.',
+    'scan.again': 'Scan again',
     'inv.btn': 'NVR & camera inventory', 'inv.saved': 'Report saved to the Desktop: {0} (plus an Excel .csv)',
     'mdl.btn': 'Camera models', 'mdl.title': 'Camera models ({0})', 'mdl.model': 'Model', 'mdl.count': 'Cameras', 'mdl.devices': 'Devices', 'mdl.ptz': 'PTZ',
     'mdl.hint': 'Tick the PTZ models. Every camera of that model gets the PTZ badge and shows under “PTZ only”.', 'mdl.byName': 'Known PTZ from the model name', 'mdl.unknown': '(model not reported by the NVR)',
@@ -1543,6 +1558,51 @@ document.addEventListener('keydown', e => {
 });
 document.querySelectorAll('[data-t]').forEach(b => b.title = t(b.dataset.t));
 // ---------- CAMERA MODELS (mark PTZ models) ----------
+// ---------- NETWORK SCAN (SADP + ONVIF) ----------
+$('#bScan').onclick = async function scanNet() {
+  const btn = $('#bScan'); btn.disabled = true; toast(t('scan.busy'));
+  let rows; try { rows = await api('net.scan'); } catch (e) { btn.disabled = false; return fail(e); }
+  btn.disabled = false;
+  const box = el('div'); box.style.cssText = 'max-height:62vh;overflow:auto';
+  const only = field(t('scan.onlyRec'), 'only', 'checkbox', rows.some(r => r.Recorder));
+  box.append(only);
+  const tb = el('table'); const head = el('tr');
+  for (const k of ['scan.type', 'scan.model', 'scan.ip', 'scan.serial', 'scan.ch', 'scan.fw', '']) head.append(el('th', null, k ? t(k) : ''));
+  const thead = el('thead'); thead.append(head); tb.append(thead);
+  const body = el('tbody'); tb.append(body); box.append(tb);
+  let pick = null;
+  const ltr = (txt) => { const c = el('td', null, txt || '—'); c.style.direction = 'ltr'; c.style.textAlign = 'start'; return c; };
+  const draw = () => {
+    body.textContent = '';
+    const list = rows.filter(r => !only.querySelector('input').checked || r.Recorder);
+    if (!list.length) { const tr = el('tr'); const c = el('td', null, t('scan.none')); c.colSpan = 7; tr.append(c); body.append(tr); }
+    for (const r of list) {
+      const tr = el('tr');
+      const ch = (r.DigitalCh || 0) + (r.AnalogCh || 0);
+      tr.append(el('td', null, t('scan.kind')[r.Kind] || r.Kind), ltr(r.Model), ltr(r.IP + (r.HTTPPort && r.HTTPPort !== 80 ? ':' + r.HTTPPort : '')),
+        ltr(r.Serial), el('td', null, ch ? String(ch) : '—'), ltr(r.Firmware));
+      const act = el('td');
+      if (r.AddedAs) { const s = el('span', 'sec', t('scan.added', r.AddedAs)); act.append(s); }
+      else if (r.Activated === false) { const s = el('span', null, t('scan.inactive')); s.style.color = 'var(--warn)'; s.title = t('scan.inactiveTip'); act.append(s); }
+      else if (r.Recorder || r.Kind === 'unknown') {
+        const b = el('button', 'primary', t('scan.add'));
+        b.onclick = () => { pick = r; box.closest('.modal').querySelector(':scope > .row button').click(); };
+        act.append(b);
+      }
+      tr.append(act); body.append(tr);
+    }
+  };
+  only.querySelector('input').onchange = draw; draw();
+  box.append(el('div', 'sec', t('scan.note')));
+  const shown = modal(t('scan.title', rows.length), box, [[t('ok'), () => pick, true], [t('scan.again'), 'again']]);
+  box.closest('.modal').style.width = 'min(1000px, 94vw)';
+  const res = await shown;
+  if (res === 'again') return scanNet();
+  if (res && res.IP) {
+    devForm({name: (res.Model ? res.Model + ' - ' : '') + res.IP, host: res.IP, httpPort: res.HTTPPort || 80, rtspPort: 554,
+      clockAuto: true, clockOffsetMin: 180});
+  }
+};
 $('#bInventory').onclick = async () => { try { const p = await api('inventory.export'); toast(t('inv.saved', p.split('\\').pop())); } catch (e) { fail(e); } };
 $('#bModels').onclick = async () => {
   let rows; try { rows = await api('models'); } catch (e) { return fail(e); }

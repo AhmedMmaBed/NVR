@@ -453,6 +453,12 @@ func (a *App) handle(method string, raw json.RawMessage) (any, error) {
 		a.pbClose()
 		return nil, nil
 
+	case "net.scan":
+		user := ""
+		if u := a.currentUser(); u != nil {
+			user = u.Username
+		}
+		return a.scanNetwork(user)
 	case "inventory.export":
 		user := ""
 		if u := a.currentUser(); u != nil {
