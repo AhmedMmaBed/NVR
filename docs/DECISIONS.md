@@ -85,3 +85,8 @@ Automatic switches on only for clearly weak machines: a stream already fell back
 ## 2026-12-20 — New design applied to the app
 
 The app UI now follows the design (canvas "Onz View — design direction"): background #101010, panels #1C1C1E, borders #333337, amber #F59E0B for selection and the primary button, green #22C55E for online, red #EF4444 for motion, critical and offline. Sharp corners, no shadows or gradients, 30px buttons, fields and table rows, 44px top bar with text-only module tabs. Inter and Cairo are embedded in the page (about 80 KB) instead of loaded from Google, because many sites have no internet. This was a restyle of the existing page (CSS and colors drawn in JS); the markup was not rebuilt, so moving to Preact later is still a separate step.
+
+## Name, Arabic font and status colours (2026-12-20)
+- Product name stays **Onz View**; "Onz" is the ecosystem brand (Onz View desktop/mobile, Onz Gateway, Onz Relay). The ecosystem specification's "Onz Live" is read as Onz View.
+- Arabic font is now **IBM Plex Sans Arabic** (4 static weights, Arabic subset, embedded ~180 KB) instead of Cairo: narrower and clearer at 12–13px.
+- Warning colour is **orange #F97316** (yellow #EAB308 was closer to the amber primary). Statuses are three levels: green online, orange warning (includes "high"), red error/offline/motion.

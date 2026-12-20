@@ -19,6 +19,6 @@
 `internal/webui/index.html` embeds two web fonts as base64 WOFF2, so the UI looks the same on PCs without internet access:
 
 - **Inter** (Latin subset, variable weight 400–700): SIL Open Font License 1.1, https://github.com/rsms/inter
-- **Cairo** (Arabic subset, variable weight 400–700): SIL Open Font License 1.1, https://github.com/Gue3bara/Cairo
+- **IBM Plex Sans Arabic** (Arabic subset, weights 400/500/600/700): SIL Open Font License 1.1, https://github.com/IBM/plex
 
 Both files come from Google Fonts. The OFL allows embedding and redistribution with software; the fonts must not be sold on their own.

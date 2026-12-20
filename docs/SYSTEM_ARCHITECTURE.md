@@ -69,12 +69,14 @@ by GitHub Actions on `windows-latest` and released as a zip
 | Gateway, P2P, relay, cloud | Missing. |
 | PTZ, two-way audio | Missing (audio playback of live exists). |
 
-## Open decisions (owner)
+## Decisions taken (2026-12-20)
 
-1. **Name**: the build is branded "Onz View"; the specification says
-   "Onz Live". One name must be chosen before the mobile app is created.
-2. **Arabic font**: the design system uses Cairo; the specification
-   recommends IBM Plex Sans Arabic.
-3. **Warning colour**: the app uses yellow `#EAB308` for warnings and
-   orange `#F97316` only for "high"; the specification makes `#F97316` the
-   warning colour.
+1. **Name**: the product stays **Onz View** (logo and releases already use
+   it). "Onz" names the ecosystem: Onz View (desktop and mobile),
+   Onz Gateway, Onz Relay. Trademark search still to do before sale.
+2. **Arabic font**: IBM Plex Sans Arabic (clearer than Cairo at the 12–13px
+   sizes of tables and trees), with Inter for Latin and numbers.
+3. **Status colours**: three levels, each with an icon or word as well —
+   green `#22C55E` online, orange `#F97316` warning, red `#EF4444`
+   error/offline/motion. "High" shares the warning colour; amber
+   `#F59E0B` is only for selection and primary actions.
