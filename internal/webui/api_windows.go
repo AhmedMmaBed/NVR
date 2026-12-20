@@ -453,6 +453,16 @@ func (a *App) handle(method string, raw json.RawMessage) (any, error) {
 		a.pbClose()
 		return nil, nil
 
+	case "inventory.export":
+		user := ""
+		if u := a.currentUser(); u != nil {
+			user = u.Username
+		}
+		out, err := a.exportInventory(user)
+		if err == nil {
+			_ = openFolder(out) // explorer opens the page in the default browser
+		}
+		return out, err
 	case "exportDiag":
 		rep, _ := a.handle("diag", nil)
 		return a.exportDiagnostics(fmt.Sprint(rep))

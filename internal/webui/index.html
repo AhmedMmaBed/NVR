@@ -310,6 +310,7 @@ header{background:linear-gradient(180deg,#0b1a2e,#081424)}
     <div class="row"><button class="primary grow" id="bAddDev" data-i="dev.add"></button></div>
     <button id="bDups" data-i="dup.btn"></button>
     <button id="bModels" data-i="mdl.btn"></button>
+    <button id="bInventory" data-i="inv.btn"></button>
     <div class="sec" data-i="dev.list"></div>
     <div class="list grow" id="dlist"></div>
   </aside>
@@ -409,6 +410,7 @@ const I18N = {
     'bk.confirmQ': 'استرجاع هذه النسخة؟', 'bk.restore': 'استرجاع', 'bk.staged': 'النسخة جاهزة', 'bk.restart': 'أغلق البرنامج وافتحه من جديد لتطبيق النسخة. حتى ذلك الحين يعمل البرنامج بالبيانات الحالية.',
     'lv.audio': 'صوت الكاميرا المحددة (كاميرا واحدة في كل مرة)', 'lv.vol': 'مستوى الصوت', 'lv.dzIn': 'تكبير رقمي للكاميرا المحددة', 'lv.dzOut': 'تصغير رقمي', 'lv.full': 'ملء الشاشة (F11، الخروج Esc)',
     'lv.audioHint': 'إن لم تسمع شيئًا: الصوت غير مفعّل على الكاميرا (Video/Audio ← Stream Type: Video&Audio)',
+    'inv.btn': 'تقرير الأجهزة والكاميرات', 'inv.saved': 'تم حفظ التقرير على سطح المكتب: {0} (ونسخة Excel .csv)',
     'mdl.btn': 'موديلات الكاميرات', 'mdl.title': 'موديلات الكاميرات ({0})', 'mdl.model': 'الموديل', 'mdl.count': 'العدد', 'mdl.devices': 'الأجهزة', 'mdl.ptz': 'PTZ',
     'mdl.hint': 'علّم على الموديل الـPTZ. كل الكاميرات بهذا الموديل ستظهر بعلامة PTZ وفي فلتر «PTZ فقط».', 'mdl.byName': 'معروف أنه PTZ من اسم الموديل', 'mdl.unknown': '(الجهاز لم يرسل الموديل)',
     'snap.live': 'لقطة للكاميرا المحددة (بدقة البث الحالي)', 'snap.pb': 'لقطة للكاميرا المحددة، أو لكل الكاميرات إن لم تحدد', 'snap.folder': 'فتح مجلد اللقطات',
@@ -542,6 +544,7 @@ const I18N = {
     'bk.confirmQ': 'Restore this backup?', 'bk.restore': 'Restore', 'bk.staged': 'Backup ready', 'bk.restart': 'Close and reopen the app to apply it. Until then the app keeps using the current data.',
     'lv.audio': 'Sound of the selected camera (one at a time)', 'lv.vol': 'Volume', 'lv.dzIn': 'Digital zoom in (selected camera)', 'lv.dzOut': 'Digital zoom out', 'lv.full': 'Full screen (F11, Esc to exit)',
     'lv.audioHint': 'No sound? Audio is off on the camera (Video/Audio → Stream Type: Video&Audio)',
+    'inv.btn': 'NVR & camera inventory', 'inv.saved': 'Report saved to the Desktop: {0} (plus an Excel .csv)',
     'mdl.btn': 'Camera models', 'mdl.title': 'Camera models ({0})', 'mdl.model': 'Model', 'mdl.count': 'Cameras', 'mdl.devices': 'Devices', 'mdl.ptz': 'PTZ',
     'mdl.hint': 'Tick the PTZ models. Every camera of that model gets the PTZ badge and shows under “PTZ only”.', 'mdl.byName': 'Known PTZ from the model name', 'mdl.unknown': '(model not reported by the NVR)',
     'snap.live': 'Snapshot of the selected camera (at the current stream resolution)', 'snap.pb': 'Snapshot of the selected camera, or all cameras if none is selected', 'snap.folder': 'Open snapshots folder',
@@ -1540,6 +1543,7 @@ document.addEventListener('keydown', e => {
 });
 document.querySelectorAll('[data-t]').forEach(b => b.title = t(b.dataset.t));
 // ---------- CAMERA MODELS (mark PTZ models) ----------
+$('#bInventory').onclick = async () => { try { const p = await api('inventory.export'); toast(t('inv.saved', p.split('\\').pop())); } catch (e) { fail(e); } };
 $('#bModels').onclick = async () => {
   let rows; try { rows = await api('models'); } catch (e) { return fail(e); }
   const box = el('div'); box.style.cssText = 'max-height:60vh;overflow:auto;min-width:560px';
