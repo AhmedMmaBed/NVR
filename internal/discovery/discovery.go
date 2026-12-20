@@ -43,8 +43,10 @@ type Device struct {
 	Activated              *bool // nil = not reported (ONVIF only)
 	DHCP                   bool
 	Mask, Gateway          string
-	Sources                []string // "SADP", "ONVIF"
+	Sources                []string // "SADP", "ONVIF", "TCP"
 	ONVIFAddr              string
+	Vendor                 string // "Hikvision" when the answer or web server says so
+	OpenPorts              []int  // from the IP-range scan
 }
 
 // Recorder is true for NVRs and DVRs (what this app connects to).
@@ -90,7 +92,7 @@ func parseSADP(b []byte) (Device, bool) {
 	d := Device{IP: strings.TrimSpace(m.IPv4), MAC: normMAC(m.MAC), Model: strings.TrimSpace(m.Description),
 		Firmware: strings.TrimSpace(m.Software), HTTPPort: atoi(m.HTTPPort), SDKPort: atoi(m.CommandPort),
 		DigitalCh: atoi(m.Digital), AnalogCh: atoi(m.Analog), DHCP: strings.EqualFold(strings.TrimSpace(m.DHCP), "true"),
-		Mask: strings.TrimSpace(m.Mask), Gateway: strings.TrimSpace(m.Gateway), Sources: []string{"SADP"}}
+		Mask: strings.TrimSpace(m.Mask), Gateway: strings.TrimSpace(m.Gateway), Sources: []string{"SADP"}, Vendor: "Hikvision"}
 	// DeviceSN is the model followed by the serial, e.g. "DS-7608NI-K20820190101CCRRC12345678WCVU";
 	// the NVR's own web page shows the same full string as "Serial No.".
 	d.Serial = strings.TrimSpace(m.SN)
@@ -161,6 +163,9 @@ func parseONVIF(b []byte, from net.IP) []Device {
 		}
 		if d.Model == "" {
 			d.Model = strings.TrimSpace(strings.TrimSpace(mfr + " " + name))
+		}
+		if strings.Contains(strings.ToUpper(mfr+" "+name+" "+d.Model), "HIKVISION") {
+			d.Vendor = "Hikvision"
 		}
 		d.Kind = classify(d.Model, 0, 0)
 		if d.Kind == KindUnknown && strings.Contains(m.Types, "NetworkVideoTransmitter") && !strings.Contains(m.Types, "Device") {
@@ -315,10 +320,12 @@ func merge(found map[string]*Device, d Device) {
 	}
 	sadp := len(d.Sources) > 0 && d.Sources[0] == "SADP"
 	if sadp { // SADP is the richer answer: take it, keep what ONVIF added
-		onvifAddr, srcs := o.ONVIFAddr, o.Sources
+		onvifAddr, srcs, ports, vendor := o.ONVIFAddr, o.Sources, o.OpenPorts, o.Vendor
 		*o = d
-		o.ONVIFAddr = onvifAddr
-		o.Sources = srcs
+		o.ONVIFAddr, o.Sources, o.OpenPorts = onvifAddr, srcs, ports
+		if o.Vendor == "" {
+			o.Vendor = vendor
+		}
 	} else {
 		if o.ONVIFAddr == "" {
 			o.ONVIFAddr = d.ONVIFAddr
@@ -329,13 +336,32 @@ func merge(found map[string]*Device, d Device) {
 		if o.MAC == "" {
 			o.MAC = d.MAC
 		}
+		if o.Vendor == "" {
+			o.Vendor = d.Vendor
+		}
+		if len(o.OpenPorts) == 0 {
+			o.OpenPorts = d.OpenPorts
+		}
+		if o.HTTPPort == 0 {
+			o.HTTPPort = d.HTTPPort
+		}
 	}
 	for _, s := range d.Sources {
 		if !contains(o.Sources, s) {
 			o.Sources = append(o.Sources, s)
 		}
 	}
-	sort.Sort(sort.Reverse(sort.StringSlice(o.Sources))) // "SADP" before "ONVIF"
+	sort.Slice(o.Sources, func(i, j int) bool { return srcRank(o.Sources[i]) < srcRank(o.Sources[j]) })
+}
+
+func srcRank(s string) int {
+	switch s {
+	case "SADP":
+		return 0
+	case "ONVIF":
+		return 1
+	}
+	return 2
 }
 
 func sorted(m map[string]*Device) []Device {
@@ -419,4 +445,15 @@ func uuid() string {
 	b[6] = b[6]&0x0f | 0x40
 	b[8] = b[8]&0x3f | 0x80
 	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
+}
+
+// Combine merges results of several scans (same rules as within one scan).
+func Combine(lists ...[]Device) []Device {
+	m := map[string]*Device{}
+	for _, l := range lists {
+		for _, d := range l {
+			merge(m, d)
+		}
+	}
+	return sorted(m)
 }

@@ -60,3 +60,15 @@ Product owner approved video export. Design:
 - Saved to Videos\NVRViewer with a .txt side-car (camera, from/to, user, SHA-256). Every request and result is in the audit log.
 - At most 2 exports at a time (NVR playback session limits). Runs at about real time.
 - Open: whether MP4 muxing of the NVR's H.265 always succeeds (field test); H.265 patent/licensing question for redistribution remains with the lawyer.
+
+## 2026-12-20 — Network scan across VLANs
+Sites can have several VLANs. Discovery therefore has two parts:
+- This PC's own segment: SADP + ONVIF multicast (automatic, no input).
+- Other VLANs: the operator enters IP ranges (CIDR /20 or smaller, a-b ranges,
+  single IPs; at most 4096 addresses per scan), saved in settings (`scan.ranges`).
+  Each address gets a unicast SADP and ONVIF query plus TCP checks of 80/8000/554/443.
+  A host is listed if it answered a query, has RTSP or the Hikvision SDK port open,
+  or runs a Hikvision web server. Requires routing from this PC to those VLANs.
+- Only discovery queries are sent: no passwords, no settings changed.
+- Open: whether Hikvision firmware answers SADP sent unicast (field test); without it,
+  devices in other VLANs show as "unknown (Hikvision)" with IP and ports, no model/serial.

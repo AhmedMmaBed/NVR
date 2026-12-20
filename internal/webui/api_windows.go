@@ -458,7 +458,11 @@ func (a *App) handle(method string, raw json.RawMessage) (any, error) {
 		if u := a.currentUser(); u != nil {
 			user = u.Username
 		}
-		return a.scanNetwork(user)
+		var in struct{ Ranges string }
+		_ = json.Unmarshal(raw, &in)
+		return a.scanNetwork(user, in.Ranges)
+	case "net.ranges":
+		return a.scanRanges(), nil
 	case "inventory.export":
 		user := ""
 		if u := a.currentUser(); u != nil {

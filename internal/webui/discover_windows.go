@@ -15,15 +15,44 @@ type scanRow struct {
 	AddedAs  string // name of the device already in the app with this IP or serial
 }
 
-// scanNetwork finds devices on the local network (SADP + ONVIF) and marks
-// the ones already added, by IP or serial number.
-func (a *App) scanNetwork(user string) ([]scanRow, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	ds, err := discovery.Scan(ctx, 4*time.Second)
-	if err != nil {
-		return nil, err
+const rangesKey = "scan.ranges"
+
+func (a *App) scanRanges() string {
+	if a.HealthStore == nil {
+		return ""
 	}
+	return a.HealthStore.Setting(rangesKey, "")
+}
+
+// scanNetwork finds devices on this PC's own network segment (SADP + ONVIF
+// multicast) and, for other VLANs, checks every address of the given ranges
+// directly. The ranges are saved for the next scan. Devices already added
+// are marked by IP or serial number.
+func (a *App) scanNetwork(user, ranges string) ([]scanRow, error) {
+	ips, err := discovery.ParseRanges(ranges)
+	if err != nil {
+		return nil, fmt.Errorf("%s %w", tr("نطاقات IP:", "IP ranges:"), err)
+	}
+	if a.HealthStore != nil {
+		_ = a.HealthStore.SetSetting(rangesKey, strings.TrimSpace(ranges))
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	defer cancel()
+	var local, remote []discovery.Device
+	var localErr error
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		local, localErr = discovery.Scan(ctx, 4*time.Second)
+	}()
+	if len(ips) > 0 {
+		remote = discovery.ScanHosts(ctx, ips, 800*time.Millisecond)
+	}
+	<-done
+	if localErr != nil && len(ips) == 0 {
+		return nil, localErr
+	}
+	ds := discovery.Combine(local, remote)
 	devs, _ := a.Cat.Devices()
 	byHost, bySerial := map[string]string{}, map[string]string{}
 	for _, d := range devs {
@@ -45,7 +74,7 @@ func (a *App) scanNetwork(user string) ([]scanRow, error) {
 		out = append(out, r)
 	}
 	if a.Auth != nil {
-		_ = a.Auth.Audit(user, "network.scan", fmt.Sprintf("found=%d recorders=%d", len(out), recorders))
+		_ = a.Auth.Audit(user, "network.scan", fmt.Sprintf("found=%d recorders=%d rangeAddresses=%d", len(out), recorders, len(ips)))
 	}
 	return out, nil
 }

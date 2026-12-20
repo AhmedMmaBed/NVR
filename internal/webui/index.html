@@ -411,12 +411,15 @@ const I18N = {
     'bk.confirmQ': 'استرجاع هذه النسخة؟', 'bk.restore': 'استرجاع', 'bk.staged': 'النسخة جاهزة', 'bk.restart': 'أغلق البرنامج وافتحه من جديد لتطبيق النسخة. حتى ذلك الحين يعمل البرنامج بالبيانات الحالية.',
     'lv.audio': 'صوت الكاميرا المحددة (كاميرا واحدة في كل مرة)', 'lv.vol': 'مستوى الصوت', 'lv.dzIn': 'تكبير رقمي للكاميرا المحددة', 'lv.dzOut': 'تصغير رقمي', 'lv.full': 'ملء الشاشة (F11، الخروج Esc)',
     'lv.audioHint': 'إن لم تسمع شيئًا: الصوت غير مفعّل على الكاميرا (Video/Audio ← Stream Type: Video&Audio)',
+    'scan.rangesTitle': 'فحص الشبكة', 'scan.start': 'ابدأ الفحص',
+    'scan.rangesHint': 'شبكة هذا الجهاز (VLAN الحالي) تُفحص دائمًا. لفحص VLANs أخرى اكتب نطاقاتها، سطر لكل نطاق (حتى 4096 عنوانًا): 192.168.20.0/24 أو 10.0.30.1-254 أو عنوان واحد. تُحفظ للمرة القادمة. يلزم أن يكون هذا الجهاز قادرًا على الوصول لتلك الشبكات (Routing).',
+    'scan.busyRanges': 'جارٍ فحص الشبكة والنطاقات… (قد يستغرق حتى دقيقة)', 'scan.ports': 'منافذ مفتوحة: {0}',
     'scan.btn': '🔍 فحص الشبكة عن أجهزة NVR', 'scan.busy': 'جارٍ فحص الشبكة… (بضع ثوانٍ)', 'scan.title': 'أجهزة على الشبكة ({0})',
     'scan.onlyRec': 'أجهزة التسجيل فقط (NVR/DVR)', 'scan.type': 'النوع', 'scan.model': 'الموديل', 'scan.ip': 'IP', 'scan.serial': 'السيريال',
     'scan.ch': 'قنوات', 'scan.fw': 'Firmware', 'scan.add': 'إضافة', 'scan.added': 'مضاف: {0}', 'scan.inactive': 'غير مفعّل',
     'scan.inactiveTip': 'الجهاز غير مفعّل: فعّله أولًا (كلمة مرور admin) من متصفح أو أداة SADP ثم افحص مرة أخرى',
     'scan.kind': {nvr: 'NVR', dvr: 'DVR', camera: 'كاميرا', unknown: 'غير معروف'}, 'scan.none': 'لم يُعثر على أجهزة.',
-    'scan.note': 'الفحص يرسل استعلامًا فقط (SADP و ONVIF) ولا يغيّر أي إعداد ولا يرسل كلمات مرور. يجد الأجهزة على نفس الشبكة (VLAN) فقط؛ الأجهزة خلف راوتر أضفها يدويًا. إذا ظهر طلب من جدار حماية ويندوز اختر «سماح».',
+    'scan.note': 'الفحص يرسل استعلامًا فقط (SADP و ONVIF وفحص المنافذ) ولا يغيّر أي إعداد ولا يرسل كلمات مرور. شبكة هذا الجهاز تُفحص تلقائيًا، والـVLANs الأخرى عبر النطاقات التي تكتبها. إذا ظهر طلب من جدار حماية ويندوز اختر «سماح».',
     'scan.again': 'فحص مرة أخرى',
     'inv.btn': 'تقرير الأجهزة والكاميرات', 'inv.saved': 'تم حفظ التقرير على سطح المكتب: {0} (ونسخة Excel .csv)',
     'mdl.btn': 'موديلات الكاميرات', 'mdl.title': 'موديلات الكاميرات ({0})', 'mdl.model': 'الموديل', 'mdl.count': 'العدد', 'mdl.devices': 'الأجهزة', 'mdl.ptz': 'PTZ',
@@ -552,12 +555,15 @@ const I18N = {
     'bk.confirmQ': 'Restore this backup?', 'bk.restore': 'Restore', 'bk.staged': 'Backup ready', 'bk.restart': 'Close and reopen the app to apply it. Until then the app keeps using the current data.',
     'lv.audio': 'Sound of the selected camera (one at a time)', 'lv.vol': 'Volume', 'lv.dzIn': 'Digital zoom in (selected camera)', 'lv.dzOut': 'Digital zoom out', 'lv.full': 'Full screen (F11, Esc to exit)',
     'lv.audioHint': 'No sound? Audio is off on the camera (Video/Audio → Stream Type: Video&Audio)',
+    'scan.rangesTitle': 'Scan network', 'scan.start': 'Start scan',
+    'scan.rangesHint': 'This PC\'s own network (current VLAN) is always scanned. For other VLANs enter their ranges, one per line (up to 4096 addresses): 192.168.20.0/24, 10.0.30.1-254 or a single address. They are saved for next time. This PC must be able to reach those networks (routing).',
+    'scan.busyRanges': 'Scanning the network and ranges… (can take up to a minute)', 'scan.ports': 'open ports: {0}',
     'scan.btn': '🔍 Scan network for NVRs', 'scan.busy': 'Scanning the network… (a few seconds)', 'scan.title': 'Devices on the network ({0})',
     'scan.onlyRec': 'Recorders only (NVR/DVR)', 'scan.type': 'Type', 'scan.model': 'Model', 'scan.ip': 'IP', 'scan.serial': 'Serial number',
     'scan.ch': 'Channels', 'scan.fw': 'Firmware', 'scan.add': 'Add', 'scan.added': 'Added: {0}', 'scan.inactive': 'Not activated',
     'scan.inactiveTip': 'Device not activated: activate it first (admin password) from a browser or the SADP tool, then scan again',
     'scan.kind': {nvr: 'NVR', dvr: 'DVR', camera: 'Camera', unknown: 'Unknown'}, 'scan.none': 'No devices found.',
-    'scan.note': 'The scan only sends discovery queries (SADP and ONVIF); it changes nothing and sends no passwords. It finds devices on the same network segment (VLAN) only; add devices behind a router manually. If Windows Firewall asks, choose Allow.',
+    'scan.note': 'The scan only sends discovery queries (SADP, ONVIF, port checks); it changes nothing and sends no passwords. This PC\'s own network is scanned automatically; other VLANs through the ranges you enter. If Windows Firewall asks, choose Allow.',
     'scan.again': 'Scan again',
     'inv.btn': 'NVR & camera inventory', 'inv.saved': 'Report saved to the Desktop: {0} (plus an Excel .csv)',
     'mdl.btn': 'Camera models', 'mdl.title': 'Camera models ({0})', 'mdl.model': 'Model', 'mdl.count': 'Cameras', 'mdl.devices': 'Devices', 'mdl.ptz': 'PTZ',
@@ -1560,8 +1566,17 @@ document.querySelectorAll('[data-t]').forEach(b => b.title = t(b.dataset.t));
 // ---------- CAMERA MODELS (mark PTZ models) ----------
 // ---------- NETWORK SCAN (SADP + ONVIF) ----------
 $('#bScan').onclick = async function scanNet() {
-  const btn = $('#bScan'); btn.disabled = true; toast(t('scan.busy'));
-  let rows; try { rows = await api('net.scan'); } catch (e) { btn.disabled = false; return fail(e); }
+  const btn = $('#bScan');
+  let saved = ''; try { saved = await api('net.ranges') || ''; } catch (e) { return fail(e); }
+  const f = col();
+  f.append(el('div', 'sec', t('scan.rangesHint')));
+  const ta = el('textarea'); ta.rows = 6; ta.value = saved; ta.placeholder = '192.168.20.0/24\n10.0.30.1-254\n172.16.5.10';
+  ta.style.cssText = 'direction:ltr;font-family:Consolas,monospace;width:100%;box-sizing:border-box;resize:vertical';
+  f.append(ta);
+  const go = await modal(t('scan.rangesTitle'), f, [[t('scan.start'), () => ta.value, true], [t('cancel'), null]]);
+  if (go === null || go === undefined) return;
+  btn.disabled = true; toast(t(go.trim() ? 'scan.busyRanges' : 'scan.busy'));
+  let rows; try { rows = await api('net.scan', {Ranges: go}); } catch (e) { btn.disabled = false; return fail(e); }
   btn.disabled = false;
   const box = el('div'); box.style.cssText = 'max-height:62vh;overflow:auto';
   const only = field(t('scan.onlyRec'), 'only', 'checkbox', rows.some(r => r.Recorder));
@@ -1574,12 +1589,12 @@ $('#bScan').onclick = async function scanNet() {
   const ltr = (txt) => { const c = el('td', null, txt || '—'); c.style.direction = 'ltr'; c.style.textAlign = 'start'; return c; };
   const draw = () => {
     body.textContent = '';
-    const list = rows.filter(r => !only.querySelector('input').checked || r.Recorder);
+    const list = rows.filter(r => !only.querySelector('input').checked || r.Recorder || r.Kind === 'unknown');
     if (!list.length) { const tr = el('tr'); const c = el('td', null, t('scan.none')); c.colSpan = 7; tr.append(c); body.append(tr); }
     for (const r of list) {
       const tr = el('tr');
       const ch = (r.DigitalCh || 0) + (r.AnalogCh || 0);
-      tr.append(el('td', null, t('scan.kind')[r.Kind] || r.Kind), ltr(r.Model), ltr(r.IP + (r.HTTPPort && r.HTTPPort !== 80 ? ':' + r.HTTPPort : '')),
+      tr.append(el('td', null, (t('scan.kind')[r.Kind] || r.Kind) + (r.Kind === 'unknown' && r.Vendor ? ' (' + r.Vendor + ')' : '')), ltr(r.Model || (r.OpenPorts && r.OpenPorts.length ? t('scan.ports', r.OpenPorts.join(', ')) : '')), ltr(r.IP + (r.HTTPPort && r.HTTPPort !== 80 ? ':' + r.HTTPPort : '')),
         ltr(r.Serial), el('td', null, ch ? String(ch) : '—'), ltr(r.Firmware));
       const act = el('td');
       if (r.AddedAs) { const s = el('span', 'sec', t('scan.added', r.AddedAs)); act.append(s); }
