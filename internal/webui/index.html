@@ -82,6 +82,17 @@ button.mini.ic{width:26px;padding:0}
 .view{flex:1;display:none;min-height:0}
 .view.on{display:flex}
 aside{width:280px;flex:none;background:var(--panel);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;gap:10px;padding:10px;min-height:0}
+/* Live and Playback side panels slide to a thin strip that keeps only
+   their toggle, so the video wall can take the whole width. */
+.view>aside{transition:width .18s ease-out,padding .18s ease-out;overflow:hidden;position:relative;padding-top:36px}
+.view>aside>*:not(.pnlTog){min-width:260px}
+.pnlTog{position:absolute;top:6px;inset-inline-end:4px;width:24px;height:24px;padding:0;border:0;background:transparent;color:var(--dim);z-index:2}
+.pnlTog:hover{background:var(--hover);color:#fff}
+.pnlTog svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+[dir=rtl] .pnlTog svg,.view.pc .pnlTog svg{transform:scaleX(-1)}
+[dir=rtl] .view.pc .pnlTog svg{transform:none}
+.view.pc>aside{width:32px;padding:36px 0 10px}
+.view.pc>aside>*:not(.pnlTog){visibility:hidden}
 .sec{font-size:12px;color:var(--muted)}
 main{flex:1;display:flex;flex-direction:column;gap:8px;padding:8px;min-width:0;min-height:0}
 .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -125,7 +136,8 @@ pre{margin:0;white-space:pre-wrap;direction:ltr;text-align:left;font-family:Cons
 .modalbg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:10}
 .modal{background:var(--panel);border:1px solid var(--line);padding:16px;width:520px;max-width:92vw;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
 .modal h3{margin:0;font-size:18px;font-weight:600;color:var(--strong)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two input{min-width:0;width:100%}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-inline-start:3px solid var(--ok);padding:10px 14px;z-index:20;max-width:80vw;color:var(--strong)}
 .toast.bad{border-inline-start-color:var(--bad)}
 .banner{background:#2A230A;border:1px solid #5C4A10;color:#FDE68A;padding:8px 12px;font-size:13px}
@@ -521,7 +533,7 @@ const I18N = {
     'pf.gpuNa': 'لا يُقاس دون أدوات المصنّع', 'pf.ram': 'الذاكرة', 'pf.net': 'الوارد من الأجهزة', 'pf.streams': 'البث النشط', 'pf.hw': 'فك ترميز بالكرت', 'pf.drops': 'إطارات مفقودة',
     'pf.cpuChart': 'استهلاك المعالج', 'pf.netChart': 'الوارد من أجهزة التسجيل (Mbps)', 'pf.perStream': 'أداء كل بث', 'pf.res': 'الدقة', 'pf.type': 'النوع', 'pf.decoder': 'فك الترميز',
     'pf.bitrate': 'المعدل', 'pf.buffer': 'المخزن', 'pf.dropsCol': 'فك/عرض/انتظار', 'pf.q.sub': 'Sub', 'pf.q.main': 'Main', 'pf.q.playback': 'مراجعة', 'pf.noStreams': 'لا يوجد بث مفتوح الآن',
-    'ng.monitor': 'المراقبة', 'ng.manage': 'الإدارة', 'ng.system': 'النظام', 'nav.collapse': 'تصغير القائمة / توسيعها',
+    'ng.monitor': 'المراقبة', 'ng.manage': 'الإدارة', 'ng.system': 'النظام', 'pnl.toggle': 'إظهار / إخفاء اللوحة', 'nav.collapse': 'تصغير القائمة / توسيعها',
     'lp.title': 'وضع الأجهزة الضعيفة', 'lp.mode': 'الوضع', 'lp.auto': 'تلقائي', 'lp.on': 'تشغيل دايمًا', 'lp.off': 'إيقاف',
     'lp.hint': 'لما يشتغل: أقصى {0} كاميرا بتتعرض في نفس الوقت، وفك الترميز بالمعالج بيستخدم طرق أسرع (جودة أقل شوية)، والفيديو بيقف لما تصغّر البرنامج. التسجيلات والتصدير مش بيتأثروا.',
     'lp.isOn': 'شغّال', 'lp.isOff': 'مش شغّال', 'lp.r.user': 'انت مشغّله', 'lp.r.off': 'انت موقفه', 'lp.r.software': 'الجهاز ده مفيهوش فك ترميز بكارت الشاشة', 'lp.r.ram': 'الذاكرة أقل من 6 جيجا', 'lp.r.cpu': 'المعالج نواتين أو أقل', 'lp.r.notNeeded': 'الجهاز قوي كفاية',
@@ -670,7 +682,7 @@ const I18N = {
     'pf.gpuNa': 'not measurable without vendor tools', 'pf.ram': 'Memory', 'pf.net': 'Incoming from devices', 'pf.streams': 'Active streams', 'pf.hw': 'Hardware decode', 'pf.drops': 'Dropped frames',
     'pf.cpuChart': 'CPU usage', 'pf.netChart': 'Incoming from recorders (Mbps)', 'pf.perStream': 'Per-stream performance', 'pf.res': 'Resolution', 'pf.type': 'Type', 'pf.decoder': 'Decoder',
     'pf.bitrate': 'Bitrate', 'pf.buffer': 'Buffer', 'pf.dropsCol': 'decode/display/wait', 'pf.q.sub': 'Sub', 'pf.q.main': 'Main', 'pf.q.playback': 'Playback', 'pf.noStreams': 'No stream open now',
-    'ng.monitor': 'Monitoring', 'ng.manage': 'Management', 'ng.system': 'System', 'nav.collapse': 'Collapse / expand menu',
+    'ng.monitor': 'Monitoring', 'ng.manage': 'Management', 'ng.system': 'System', 'pnl.toggle': 'Show / hide panel', 'nav.collapse': 'Collapse / expand menu',
     'lp.title': 'Weak-machine mode', 'lp.mode': 'Mode', 'lp.auto': 'Automatic', 'lp.on': 'Always on', 'lp.off': 'Off',
     'lp.hint': 'When on: at most {0} cameras play at the same time, CPU decoding uses faster methods (slightly lower quality), and video stops while the app is minimized. Recordings and exports are not affected.',
     'lp.isOn': 'On', 'lp.isOff': 'Off', 'lp.r.user': 'turned on by you', 'lp.r.off': 'turned off by you', 'lp.r.software': 'this PC has no GPU video decoding', 'lp.r.ram': 'less than 6 GB of memory', 'lp.r.cpu': '2 or fewer CPU threads', 'lp.r.notNeeded': 'this PC is strong enough',
@@ -866,12 +878,23 @@ function setTitle() { $('#ptitle').textContent = view ? t('nav.' + view) : ''; }
 function navTitles() { document.querySelectorAll('.side nav button').forEach(b => b.title = document.body.classList.contains('navc') ? b.textContent : ''); }
 // The sidebar slides in and out; native video windows must follow the
 // tiles every frame of the slide, not only at the end.
+function followSlide() {
+  const end = performance.now() + 260;
+  (function follow() { liveRects(true); pbRects(true); if (performance.now() < end) requestAnimationFrame(follow); else drawTL(); })();
+}
 function toggleNav() {
   const c = document.body.classList.toggle('navc');
   try { localStorage.setItem('navc', c ? '1' : ''); } catch (e) {}
   navTitles();
-  const end = performance.now() + 260;
-  (function follow() { liveRects(true); pbRects(true); if (performance.now() < end) requestAnimationFrame(follow); else drawTL(); })();
+  followSlide();
+}
+for (const id of ['v-live', 'v-pb']) {
+  const sec = $('#' + id), b = el('button', 'pnlTog');
+  b.dataset.aria = 'pnl.toggle';
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+  b.onclick = () => { const c = sec.classList.toggle('pc'); try { localStorage.setItem('pc-' + id, c ? '1' : ''); } catch (e) {} followSlide(); };
+  sec.querySelector(':scope>aside').prepend(b);
+  try { if (localStorage.getItem('pc-' + id)) sec.classList.add('pc'); } catch (e) {}
 }
 $('#navToggle').onclick = toggleNav;
 $('#menuBtn').onclick = toggleNav;
