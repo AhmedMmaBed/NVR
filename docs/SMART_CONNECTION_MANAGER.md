@@ -91,6 +91,16 @@ touched. Older builds ignore the table.
 - Policies are stored in `settings` (`scm.policy` global,
   `scm.policy.device.<id>`), merged default ← global ← device.
 
+## Capabilities
+
+`scm.Capabilities` resolves each of the 19 capabilities of the
+specification for a device: adapter (`AdapterCapabilities`; nothing is
+"supported" until confirmed on the device) → verified on the device →
+restricted if no connection allowed by the policy can carry its
+operation, or "requires licence" if only an unlicensed one can → "requires
+permission" if the operator's role may not. Shown as chips in the
+Connections dialog.
+
 ## Desktop UI
 
 - Devices → device → **Connections**: policy (mode, chosen method,
@@ -110,6 +120,7 @@ touched. Older builds ignore the table.
 - Live sessions are re-planned when they drop, not moved proactively
   (`ShouldSwitch` is ready but not driven by a monitor).
 - Per-profile credentials (all profiles use the device's password).
-- Capability model per operation and connection (spec §8).
+- Recording which capabilities a device has actually confirmed (all
+  implemented ones show "unverified" until then).
 - Connection history (only last success/failure is kept).
 - Verification on real NVRs over VPN / public IP / DDNS.

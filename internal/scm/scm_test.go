@@ -299,3 +299,39 @@ func TestRepoMigrationAndBackfill(t *testing.T) {
 		t.Fatal("profiles must go with their device")
 	}
 }
+
+func TestCapabilities(t *testing.T) {
+	lan := prof("lan", LocalLAN)
+	cloud := prof("cloud", DirectIP)
+	cloud.Unsupported = []Op{OpPlayback, OpSearch}
+	in := CapInput{Vendor: "hikvision", Profiles: []Profile{cloud}, Policy: DefaultPolicy(),
+		Verified: map[Capability]bool{CapLiveView: true}}
+	c := Capabilities(in)
+	if c[CapLiveView] != CapSupported || c[CapMainStream] != CapUnverified {
+		t.Fatalf("verification: %v %v", c[CapLiveView], c[CapMainStream])
+	}
+	if c[CapPlayback] != CapRestricted {
+		t.Fatalf("playback impossible over the only route must be restricted, got %v", c[CapPlayback])
+	}
+	if c[CapPTZ] != CapUnsupported || c[CapReverse] != CapUnsupported {
+		t.Fatal("unimplemented features must never look available")
+	}
+	in.Profiles = []Profile{cloud, lan}
+	if Capabilities(in)[CapPlayback] != CapUnverified {
+		t.Fatal("playback possible over LAN")
+	}
+	lic := prof("lic", DirectIP)
+	lic.Entitlement = "pro"
+	in.Profiles = []Profile{lic}
+	if Capabilities(in)[CapLiveView] != CapRequiresLicense {
+		t.Fatal("licence-only route")
+	}
+	in.Profiles = []Profile{lan}
+	in.Allowed = func(o Op) bool { return o == OpLive }
+	if c := Capabilities(in); c[CapPlayback] != CapRequiresPermission || c[CapLiveView] != CapSupported {
+		t.Fatalf("permission: %v", c)
+	}
+	if Capabilities(CapInput{Vendor: "unknown"})[CapLiveView] != CapUnsupported {
+		t.Fatal("unknown vendor supports nothing")
+	}
+}

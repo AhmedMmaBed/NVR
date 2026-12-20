@@ -542,6 +542,10 @@ const I18N = {
     'rj.relay not allowed': 'الـRelay مش مسموح', 'rj.unencrypted over the internet': 'غير مشفّرة على الإنترنت', 'rj.certificate changed: re-trust the device': 'شهادة الجهاز اتغيرت: اعمل «ثقة من جديد»',
     'rj.credentials rejected: update the password': 'كلمة المرور اترفضت: عدّلها', 'rj.circuit open after repeated failures': 'متوقفة مؤقتًا بعد فشل متكرر', 'rj.waiting before retry': 'مستنية قبل المحاولة الجاية',
     'rj.cannot do live': 'لا تدعم اللايف', 'rj.cannot do playback': 'لا تدعم المراجعة', 'rj.cannot do export': 'لا تدعم التصدير',
+    'cap.title': 'الإمكانيات', 'cs.supported': 'متاحة', 'cs.unverified': 'متاحة (لم تتأكد على الجهاز)', 'cs.unsupported': 'غير مدعومة', 'cs.restricted': 'مش متاحة على طرق الاتصال المسموحة', 'cs.requires_license': 'تحتاج ترخيص', 'cs.requires_permission': 'صلاحيتك لا تسمح',
+    'cap.LIVE_VIEW': 'لايف', 'cap.SUB_STREAM': 'بث فرعي', 'cap.MAIN_STREAM': 'بث رئيسي', 'cap.PLAYBACK': 'مراجعة', 'cap.RECORDING_SEARCH': 'بحث التسجيلات', 'cap.PLAYBACK_SPEED': 'سرعة المراجعة', 'cap.REVERSE_PLAYBACK': 'مراجعة عكسية',
+    'cap.SYNCHRONIZED_PLAYBACK': 'مراجعة متزامنة', 'cap.VIDEO_DOWNLOAD': 'تصدير فيديو', 'cap.SNAPSHOT': 'صورة', 'cap.PTZ': 'PTZ', 'cap.TWO_WAY_AUDIO': 'صوت متبادل', 'cap.AUDIO_PLAYBACK': 'صوت', 'cap.EVENT_SUBSCRIPTION': 'أحداث',
+    'cap.MOTION_EVENTS': 'حركة', 'cap.DEVICE_HEALTH': 'صحة الجهاز', 'cap.DISK_HEALTH': 'صحة الهارد', 'cap.REMOTE_CONFIGURATION': 'إعداد عن بُعد', 'cap.FIRMWARE_UPDATE': 'تحديث Firmware',
     'cn.btn': 'الاتصالات', 'cn.title': 'طرق الاتصال — {0}', 'cn.global': 'سياسة الاتصال العامة', 'cn.globalTitle': 'سياسة الاتصال العامة (كل الأجهزة)',
     'cn.mode': 'وضع الاتصال', 'cn.m.inherit': 'زي السياسة العامة', 'cn.m.auto': 'تلقائي', 'cn.m.preferred': 'مفضّل ثم تلقائي', 'cn.m.manual': 'يدوي (طريقة واحدة)',
     'cn.m.local_only': 'محلي فقط', 'cn.m.remote_only': 'عن بُعد فقط', 'cn.m.vpn_only': 'VPN فقط', 'cn.m.p2p_only': 'P2P الشركة فقط', 'cn.m.relay_disabled': 'بدون Relay',
@@ -709,6 +713,10 @@ const I18N = {
     'rj.relay not allowed': 'Relay not allowed', 'rj.unencrypted over the internet': 'Unencrypted over the internet', 'rj.certificate changed: re-trust the device': 'Certificate changed: re-trust the device',
     'rj.credentials rejected: update the password': 'Password rejected: update it', 'rj.circuit open after repeated failures': 'Paused after repeated failures', 'rj.waiting before retry': 'Waiting before next retry',
     'rj.cannot do live': 'Cannot do live view', 'rj.cannot do playback': 'Cannot play back', 'rj.cannot do export': 'Cannot export',
+    'cap.title': 'Capabilities', 'cs.supported': 'Available', 'cs.unverified': 'Available (not yet confirmed on this device)', 'cs.unsupported': 'Not supported', 'cs.restricted': 'Not available over the allowed connections', 'cs.requires_license': 'Needs a licence', 'cs.requires_permission': 'Your role does not allow it',
+    'cap.LIVE_VIEW': 'Live', 'cap.SUB_STREAM': 'Sub stream', 'cap.MAIN_STREAM': 'Main stream', 'cap.PLAYBACK': 'Playback', 'cap.RECORDING_SEARCH': 'Recording search', 'cap.PLAYBACK_SPEED': 'Playback speed', 'cap.REVERSE_PLAYBACK': 'Reverse playback',
+    'cap.SYNCHRONIZED_PLAYBACK': 'Synchronised playback', 'cap.VIDEO_DOWNLOAD': 'Video export', 'cap.SNAPSHOT': 'Snapshot', 'cap.PTZ': 'PTZ', 'cap.TWO_WAY_AUDIO': 'Two-way audio', 'cap.AUDIO_PLAYBACK': 'Audio', 'cap.EVENT_SUBSCRIPTION': 'Events',
+    'cap.MOTION_EVENTS': 'Motion', 'cap.DEVICE_HEALTH': 'Device health', 'cap.DISK_HEALTH': 'Disk health', 'cap.REMOTE_CONFIGURATION': 'Remote configuration', 'cap.FIRMWARE_UPDATE': 'Firmware update',
     'cn.btn': 'Connections', 'cn.title': 'Connections — {0}', 'cn.global': 'Connection policy', 'cn.globalTitle': 'Connection policy (all devices)',
     'cn.mode': 'Connection mode', 'cn.m.inherit': 'Same as global policy', 'cn.m.auto': 'Automatic', 'cn.m.preferred': 'Preferred, then automatic', 'cn.m.manual': 'Manual (one method)',
     'cn.m.local_only': 'Local only', 'cn.m.remote_only': 'Remote only', 'cn.m.vpn_only': 'VPN only', 'cn.m.p2p_only': 'Manufacturer P2P only', 'cn.m.relay_disabled': 'Relay disabled',
@@ -1786,6 +1794,17 @@ async function connCenter(d) {
       tr.append(el('td', null, p.rank ? String(p.rank) : '—'), ty, a, lat, last, st, acts); bd.append(tr);
     }
     body.append(tb);
+    if (v.capabilities) {
+      const cw = el('div'); cw.style.display = 'flex'; cw.style.flexWrap = 'wrap'; cw.style.gap = '6px'; cw.style.alignItems = 'center';
+      cw.append(el('span', 'sec', t('cap.title') + ':'));
+      const col4 = {supported: 'var(--ok)', unverified: 'var(--ok)', unsupported: 'var(--dim)', restricted: 'var(--warn)', requires_license: 'var(--warn)', requires_permission: 'var(--dim)'};
+      for (const c of v.capabilities) {
+        const ch = el('span', null, t('cap.' + c.cap)); ch.title = t('cs.' + c.status);
+        ch.style.cssText = 'font-size:12px;padding:2px 8px;border:1px solid var(--line);color:' + col4[c.status] + (c.status === 'unsupported' ? ';text-decoration:line-through' : '') + (c.status === 'unverified' ? ';border-style:dashed' : '');
+        cw.append(ch);
+      }
+      body.append(cw);
+    }
     const add = el('button', '', t('cn.add')); add.onclick = () => connForm(d, null, draw);
     body.append(el('div', 'row', null)); body.lastChild.append(add);
   };

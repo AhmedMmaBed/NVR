@@ -22,8 +22,11 @@ working; database migrations only add.
 - ✅ Desktop "Connections" dialog and global policy (checked in a browser
   with mock data; not yet on Windows)
 - ⬜ Connection history and background health probing
-- ⬜ Capability model per operation and per connection (extend
-  `provider.Capabilities` to the spec's list with 6 statuses)
+- ✅ Capability model: 19 capabilities × 6 statuses per device, resolved
+  from the adapter, device verification, the connections the policy
+  allows and the operator's role (`scm.Capabilities`, tests); shown in the
+  Connections dialog. Device-level verification is not recorded yet, so
+  implemented features show "unverified".
 - ✅ Playback failover re-resolves the route and keeps camera + timestamp
   (code path; needs a real NVR to verify)
 - ⬜ Regression on real NVRs (needs site access)

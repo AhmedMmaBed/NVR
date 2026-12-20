@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ammarnabileg/nvr/internal/auth"
 	"github.com/ammarnabileg/nvr/internal/scm"
 )
 
@@ -75,6 +76,26 @@ func (a *App) scmDevice(deviceID string) (map[string]any, error) {
 		v.LatencyMs = lat.Milliseconds()
 		views = append(views, v)
 	}
+	allowed := func(op scm.Op) bool {
+		u := a.currentUser()
+		if u == nil {
+			return false
+		}
+		switch op {
+		case scm.OpLive, scm.OpPTZ:
+			return u.Role.Can(auth.PermLive)
+		case scm.OpPlayback, scm.OpSearch:
+			return u.Role.Can(auth.PermPlayback)
+		case scm.OpExport, scm.OpSnapshot:
+			return u.Role.Can(auth.PermExport)
+		}
+		return u.Role.Can(auth.PermDevices)
+	}
+	caps := scm.Capabilities(scm.CapInput{Vendor: d.Vendor, Profiles: ps, Policy: pol, Allowed: allowed})
+	capList := []map[string]string{}
+	for _, c := range scm.AllCapabilities {
+		capList = append(capList, map[string]string{"cap": string(c), "status": string(caps[c])})
+	}
 	dc, _ := r.DevicePolicyConfig(d.ID)
 	active := ""
 	if a.Cat.Conn != nil {
@@ -83,7 +104,7 @@ func (a *App) scmDevice(deviceID string) (map[string]any, error) {
 	return map[string]any{"device": map[string]any{"id": d.ID, "name": d.Name}, "profiles": views,
 		"policy": dc, "effective": map[string]any{"mode": pol.Mode, "pinned": pol.Pinned,
 			"requireEncryption": pol.RequireEncryption, "allowRelay": pol.AllowRelay},
-		"active": active, "why": plan.Why()}, nil
+		"active": active, "why": plan.Why(), "capabilities": capList}, nil
 }
 
 func validHost(t scm.Type, h string) error {
