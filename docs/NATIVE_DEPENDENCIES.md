@@ -13,3 +13,12 @@
 - الترخيص: بناءات libmpv إما LGPL أو GPL حسب خيارات البناء. راجع ترخيص الحزمة التي توزّعها قبل التوزيع الداخلي/الخارجي.
 - ضع الـDLL بجوار `OnzView.exe`. لا يُبحث عنه في مسارات أخرى عمدًا (تجنّب DLL hijacking من مسار PATH غير متحكم به يبقى مسؤولية التثبيت: ثبّت في `Program Files`).
 - Hikvision Device Network SDK **غير مستخدم** في هذه النسخة.
+
+## Fonts embedded in the UI
+
+`internal/webui/index.html` embeds two web fonts as base64 WOFF2, so the UI looks the same on PCs without internet access:
+
+- **Inter** (Latin subset, variable weight 400–700): SIL Open Font License 1.1, https://github.com/rsms/inter
+- **Cairo** (Arabic subset, variable weight 400–700): SIL Open Font License 1.1, https://github.com/Gue3bara/Cairo
+
+Both files come from Google Fonts. The OFL allows embedding and redistribution with software; the fonts must not be sold on their own.

@@ -81,3 +81,7 @@ The app must stay light on any PC. A weak-machine mode (Performance page: Automa
 - Live decoding stops while the window is minimized (`vid=no`); it returns at the next key frame on restore.
 
 Automatic switches on only for clearly weak machines: a stream already fell back to software decoding, less than 6 GB RAM, or 2 or fewer logical CPUs. A 4-core i3/i5 with an integrated GPU stays in normal mode. The thresholds are estimates and still need measuring on real hardware.
+
+## 2026-12-20 — New design applied to the app
+
+The app UI now follows the design (canvas "Onz View — design direction"): background #101010, panels #1C1C1E, borders #333337, amber #F59E0B for selection and the primary button, green #22C55E for online, red #EF4444 for motion, critical and offline. Sharp corners, no shadows or gradients, 30px buttons, fields and table rows, 44px top bar with text-only module tabs. Inter and Cairo are embedded in the page (about 80 KB) instead of loaded from Google, because many sites have no internet. This was a restyle of the existing page (CSS and colors drawn in JS); the markup was not rebuilt, so moving to Preact later is still a separate step.
