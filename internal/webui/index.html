@@ -34,22 +34,51 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:1px solid v
 ::placeholder{color:var(--dim)}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
 .app{display:flex;flex-direction:column;height:100%}
-header{height:44px;flex:none;display:flex;align-items:stretch;gap:0;padding:0;background:var(--bar);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:#fff;padding:0 14px;border-inline-end:1px solid var(--line)}
-header .brand{direction:ltr}
-nav{display:flex;gap:0;align-items:stretch}
-nav button{border:none;background:transparent;color:#A1A1A6;height:auto;padding:0 12px;font-size:14px;font-weight:500;box-shadow:none}
-nav button:hover{background:transparent;color:#fff}
-nav button.on{background:var(--bg);color:#fff;font-weight:500;box-shadow:inset 0 2px 0 var(--accent)}
-nav button{display:inline-flex;align-items:center;gap:6px}
-nav button svg{display:none} /* text-only module tabs, as in the design */
-header,nav,.hstat,.hstat>*,.brand{white-space:nowrap}
-nav{min-width:0;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
-@media (max-width:1440px){nav button{padding:0 9px;font-size:13px}.hstat{gap:10px}}
-@media (max-width:1280px){#hdev{display:none}header .brand{padding:0 10px}}
-.wm{font-family:Inter,sans-serif;font-weight:700;color:#fff;letter-spacing:-.01em}.wm em{font-style:normal;color:var(--accent)}
-.hstat{margin-inline-start:auto;display:flex;gap:14px;align-items:center;color:var(--muted);font-size:12px;padding:0 12px}
+/* Layout: sidebar with the modules on the start side, slim top bar with
+   the page title and live status. Collapses to icons only (body.navc). */
+.app{flex-direction:row}
+.side{width:212px;flex:none;transition:width .18s ease-out;overflow:hidden;display:flex;flex-direction:column;background:var(--panel);border-inline-end:1px solid var(--line);min-height:0}
+.side .brand{height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);direction:ltr;justify-content:flex-start;white-space:nowrap;overflow:hidden}
+[dir=rtl] .side .brand{flex-direction:row-reverse;justify-content:flex-end}
+.side .brand .logoMark{width:26px;height:26px;flex:none}
+.wm{font-family:Inter,sans-serif;font-weight:700;font-size:16px;color:#fff;letter-spacing:-.01em}.wm em{font-style:normal;color:var(--accent)}
+.side nav{flex:1;display:flex;flex-direction:column;gap:2px;padding:8px 0;overflow-y:auto;overflow-x:hidden}
+.side nav .ngrp{font-size:11px;color:var(--dim);padding:12px 16px 4px;white-space:nowrap;overflow:hidden}
+.side nav button{height:38px;width:100%;border:0;background:transparent;color:#A1A1A6;justify-content:flex-start;gap:12px;padding:0 16px;font-size:14px;font-weight:500;position:relative;white-space:nowrap;overflow:hidden}
+.side nav button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}
+.side nav button:hover{background:var(--hover);color:#fff}
+.side nav button.on{background:var(--accentBg);color:#fff}
+.side nav button.on svg{color:var(--accent)}
+.side nav button.on::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:var(--accent)}
+.sidefoot{flex:none;border-top:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:6px}
+.sidefoot #meBtn{width:100%;justify-content:flex-start;gap:8px;overflow:hidden;text-overflow:ellipsis}
+.sidefoot .row{flex-wrap:nowrap}
+.sidefoot .langBtn{flex:1;justify-content:flex-start}
+body.navc .side{width:56px}
+body.navc .side nav button{justify-content:center;padding:0}
+body.navc .side nav button span,body.navc .side .wm,body.navc .side nav .ngrp,body.navc .sidefoot .langBtn,body.navc #meBtn span{display:none}
+body.navc .side .brand{justify-content:center;padding:0}
+body.navc #meBtn{justify-content:center;padding:0}
+body.navc .sidefoot .row{flex-direction:column}
+[dir=rtl] #navToggle svg{transform:scaleX(-1)}
+body.navc #navToggle svg{transform:scaleX(-1)}
+[dir=rtl] body.navc #navToggle svg{transform:none}
+.appmain{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+#menuBtn{width:32px;height:32px;padding:0;border:0;background:transparent;color:#A1A1A6;margin-inline-start:-6px}
+#menuBtn:hover{background:var(--hover);color:#fff}
+#menuBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+header{height:52px;flex:none;display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+#ptitle{margin:0;font-size:18px;font-weight:600;color:var(--strong);white-space:nowrap}
+.hstat{margin-inline-start:auto;display:flex;gap:16px;align-items:center;color:var(--muted);font-size:12px;white-space:nowrap}
+.hstat>*{white-space:nowrap}
 .clock{font-weight:400;color:var(--strong);font-size:12px;direction:ltr;font-variant-numeric:tabular-nums}
+/* page titles inside views duplicate the top bar title */
+.view .pgtitle{display:none}
+/* icons inside buttons */
+button svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+button.mini svg{width:14px;height:14px}
+button.mini.ic{width:26px;padding:0}
+#bPlay svg{fill:currentColor;stroke:none}
 .view{flex:1;display:none;min-height:0}
 .view.on{display:flex}
 aside{width:280px;flex:none;background:var(--panel);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;gap:10px;padding:10px;min-height:0}
@@ -109,7 +138,7 @@ pre{margin:0;white-space:pre-wrap;direction:ltr;text-align:left;font-family:Cons
 .mini.on{background:var(--accentBg);border-color:var(--accent);color:var(--accentFg)}
 .panel{background:var(--panel);border:1px solid var(--line);padding:12px}
 .ptzb{background:var(--accentBg);color:var(--accent);border:1px solid #5C4310;font-size:10px;padding:0 4px;font-weight:600}
-body.fs header,body.fs #v-live>aside,body.fs #v-pb>aside{display:none!important}
+body.fs header,body.fs .side,body.fs #v-live>aside,body.fs #v-pb>aside{display:none!important}
 .badge{position:absolute;top:-2px;inset-inline-end:-4px;background:var(--bad);color:#fff;font-size:10px;padding:1px 4px;font-weight:600;line-height:1.3}
 .kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--hair);padding:6px 0}.kv b{font-weight:500;text-align:end;color:var(--strong)}
 .note{font-size:12px;color:var(--muted);border-inline-start:2px solid var(--line);padding-inline-start:8px}
@@ -161,28 +190,36 @@ td,.clock,.bigtime,.kpi b,.hcard b{font-variant-numeric:tabular-nums}
 </div>
 
 <div class="app hide" id="app">
-<header>
-  <div class="brand">
-    <img class="logoMark" src="data:image/png;base64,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" width="24" height="24" alt="">
-    <span class="wm" dir="ltr">Onz <em>View</em></span>
-  </div>
+<aside class="side" aria-label="modules">
+  <div class="brand"><img class="logoMark" src="data:image/png;base64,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" width="26" height="26" alt=""><span class="wm">Onz <em>View</em></span></div>
   <nav>
+    <div class="ngrp" data-i="ng.monitor"></div>
     <button data-v="dash" data-perm="diag"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span data-i="nav.dash"></span></button>
     <button data-v="live" data-perm="live"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg><span data-i="nav.live"></span></button>
     <button data-v="pb" data-perm="playback"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg><span data-i="nav.pb"></span></button>
     <button data-v="events" data-perm="live"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></svg><span data-i="nav.events"></span></button>
+    <div class="ngrp" data-i="ng.manage"></div>
     <button data-v="dev" data-perm="devices"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/></svg><span data-i="nav.dev"></span></button>
     <button data-v="health" data-perm="diag"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span data-i="nav.health"></span></button>
     <button data-v="storage" data-perm="diag"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/></svg><span data-i="nav.storage"></span></button>
+    <div class="ngrp" data-i="ng.system"></div>
     <button data-v="perf" data-perm="diag"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-i="nav.perf"></span></button>
     <button data-v="users" data-perm="users"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0M17 11a3 3 0 100-6M22 21a6 6 0 00-5-5.9"/></svg><span data-i="nav.users"></span></button>
     <button data-v="diag" data-perm="diag"><svg viewBox="0 0 24 24"><path d="M14 7l3-3 3 3-3 3M17 4v7a6 6 0 01-12 0V4"/></svg><span data-i="nav.diag"></span></button>
   </nav>
-  <div class="hstat">
-    <button id="bell" class="icon hide" style="position:relative" aria-label="events"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 1112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></svg><span id="bellN" class="badge hide"></span></button>
-    <span id="hdev"></span><span class="clock" id="hclock"></span>
-    <button class="langBtn" id="langBtn"></button>
+  <div class="sidefoot">
     <button id="meBtn" title=""></button>
+    <div class="row" style="gap:6px"><button class="langBtn" id="langBtn"></button><button id="navToggle" class="icon" data-aria="nav.collapse"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M4 4v16"/></svg></button></div>
+  </div>
+</aside>
+<div class="appmain">
+<header>
+  <button id="menuBtn" data-aria="nav.collapse"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <h1 id="ptitle"></h1>
+  <div class="hstat">
+    <span id="hdev"></span>
+    <span class="clock" id="hclock"></span>
+    <button id="bell" class="icon hide" style="position:relative" aria-label="events"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 1112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></svg><span id="bellN" class="badge hide"></span></button>
   </div>
 </header>
 
@@ -278,10 +315,10 @@ td,.clock,.bigtime,.kpi b,.hcard b{font-variant-numeric:tabular-nums}
       <button class="health" data-i="health.btn"></button>
       <button id="bClear" data-i="live.clear"></button>
       <button id="bZoom" data-i="live.zoom"></button>
-      <span class="row" style="gap:4px"><button id="bAudio" class="mini" title="" data-t="lv.audio">🔇</button><input type="range" id="lVol" min="0" max="100" value="60" style="width:80px" data-t="lv.vol"></span>
-      <span class="row" style="gap:2px"><button id="dzIn" class="mini" data-t="lv.dzIn">🔍+</button><button id="dzOut" class="mini" data-t="lv.dzOut">🔍−</button><button id="dzL" class="mini">◀</button><button id="dzU" class="mini">▲</button><button id="dzD" class="mini">▼</button><button id="dzR" class="mini">▶</button></span>
-      <button id="bFull" class="mini" data-t="lv.full">⛶</button>
-      <button id="bSnapL" class="mini" data-t="snap.live">📷</button><button class="mini snapDir" data-t="snap.folder">📁</button>
+      <span class="row" style="gap:4px"><button id="bAudio" class="mini ic" title="" data-t="lv.audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l4 6M21 9l-4 6"/></svg></button><input type="range" id="lVol" min="0" max="100" value="60" style="width:80px" data-t="lv.vol"></span>
+      <span class="row" style="gap:2px"><button id="dzIn" class="mini ic" data-t="lv.dzIn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg></button><button id="dzOut" class="mini ic" data-t="lv.dzOut"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6"/></svg></button><button id="dzL" class="mini ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button id="dzU" class="mini ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button id="dzD" class="mini ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button id="dzR" class="mini ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></span>
+      <button id="bFull" class="mini ic" data-t="lv.full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button id="bSnapL" class="mini ic" data-t="snap.live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button class="mini ic snapDir" data-t="snap.folder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></button>
       <button id="bSaveLayout" data-perm="layouts" data-i="live.saveLayout"></button>
       <button id="bSaveGroup" data-perm="layouts" data-i="live.saveGroup"></button>
     </div>
@@ -309,18 +346,18 @@ td,.clock,.bigtime,.kpi b,.hcard b{font-variant-numeric:tabular-nums}
     <div class="transport">
       <!-- time runs left→right on the timeline, so the transport does too, in both languages -->
       <div class="row" dir="ltr">
-        <button class="icon" id="bPrevSeg" data-aria="pb.prevSeg">⏮</button>
+        <button class="icon" id="bPrevSeg" data-aria="pb.prevSeg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5l-10 7 10 7z"/></svg></button>
         <button class="icon" id="bM60" data-aria="pb.m60">−60</button>
         <button class="icon" id="bM10" data-aria="pb.m10">−10</button>
         <button class="icon primary" id="bPlay" data-aria="pb.play" style="width:52px"></button>
         <button class="icon" id="bP10" data-aria="pb.p10">+10</button>
         <button class="icon" id="bP60" data-aria="pb.p60">+60</button>
-        <button class="icon" id="bNextSeg" data-aria="pb.nextSeg">⏭</button>
+        <button class="icon" id="bNextSeg" data-aria="pb.nextSeg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
         <span class="bigtime" id="ptimeBig">--:--:--</span>
         <span class="sec" id="pdateBig"></span>
         <input type="time" id="pgo" step="1" style="width:130px" data-aria="pb.goto"><button id="bGo" data-i="pb.go"></button>
-        <button class="icon" id="bSnapP" data-aria="snap.pb">📷</button>
-        <button id="bExport" data-perm="export" data-i="ex.btn"></button><button class="icon snapDir" data-aria="snap.folder">📁</button>
+        <button class="icon" id="bSnapP" data-aria="snap.pb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+        <button id="bExport" data-perm="export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i="ex.btn"></span></button><button class="icon snapDir" data-aria="snap.folder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></button>
         <span class="grow"></span>
         <span id="spanBtns" class="row"></span>
         <button class="health" data-i="health.btn"></button>
@@ -338,7 +375,7 @@ td,.clock,.bigtime,.kpi b,.hcard b{font-variant-numeric:tabular-nums}
     <button id="bDups" data-i="dup.btn"></button>
     <button id="bModels" data-i="mdl.btn"></button>
     <button id="bInventory" data-i="inv.btn"></button>
-    <button id="bScan" data-i="scan.btn"></button>
+    <button id="bScan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span data-i="scan.btn"></span></button>
     <div class="sec" data-i="dev.list"></div>
     <div class="list grow" id="dlist"></div>
   </aside>
@@ -414,6 +451,7 @@ td,.clock,.bigtime,.kpi b,.hcard b{font-variant-numeric:tabular-nums}
   </main>
 </section>
 </div>
+</div>
 
 <script>
 "use strict";
@@ -441,7 +479,7 @@ const I18N = {
     'scan.rangesTitle': 'فحص الشبكة', 'scan.start': 'ابدأ الفحص',
     'scan.rangesHint': 'شبكة هذا الجهاز (VLAN الحالي) تُفحص دائمًا. لفحص VLANs أخرى اكتب نطاقاتها، سطر لكل نطاق (حتى 4096 عنوانًا): 192.168.20.0/24 أو 10.0.30.1-254 أو عنوان واحد. تُحفظ للمرة القادمة. يلزم أن يكون هذا الجهاز قادرًا على الوصول لتلك الشبكات (Routing).',
     'scan.busyRanges': 'جارٍ فحص الشبكة والنطاقات… (قد يستغرق حتى دقيقة)', 'scan.ports': 'منافذ مفتوحة: {0}',
-    'scan.btn': '🔍 فحص الشبكة عن أجهزة NVR', 'scan.busy': 'جارٍ فحص الشبكة… (بضع ثوانٍ)', 'scan.title': 'أجهزة على الشبكة ({0})',
+    'scan.btn': 'فحص الشبكة عن أجهزة NVR', 'scan.busy': 'جارٍ فحص الشبكة… (بضع ثوانٍ)', 'scan.title': 'أجهزة على الشبكة ({0})',
     'scan.onlyRec': 'أجهزة التسجيل فقط (NVR/DVR)', 'scan.type': 'النوع', 'scan.model': 'الموديل', 'scan.ip': 'IP', 'scan.serial': 'السيريال',
     'scan.ch': 'قنوات', 'scan.fw': 'Firmware', 'scan.add': 'إضافة', 'scan.added': 'مضاف: {0}', 'scan.inactive': 'غير مفعّل',
     'scan.inactiveTip': 'الجهاز غير مفعّل: فعّله أولًا (كلمة مرور admin) من متصفح أو أداة SADP ثم افحص مرة أخرى',
@@ -453,9 +491,9 @@ const I18N = {
     'mdl.hint': 'علّم على الموديل الـPTZ. كل الكاميرات بهذا الموديل ستظهر بعلامة PTZ وفي فلتر «PTZ فقط».', 'mdl.byName': 'معروف أنه PTZ من اسم الموديل', 'mdl.unknown': '(الجهاز لم يرسل الموديل)',
     'snap.live': 'لقطة للكاميرا المحددة (بدقة البث الحالي)', 'snap.pb': 'لقطة للكاميرا المحددة، أو لكل الكاميرات إن لم تحدد', 'snap.folder': 'فتح مجلد اللقطات',
     'snap.ok': 'تم حفظ {0} لقطة في الصور ← OnzView ({1}) وتسجيلها في سجل التدقيق',
-    'lsel.tile': 'مربع {0}', 'lsel.snap': 'لقطة', 'lsel.audio': 'الصوت', 'lsel.addPb': '➕ أضف لقائمة المراجعة ({0}/8)', 'lsel.inPb': '✓ في قائمة المراجعة ({0}/8)', 'lsel.pbFull': 'قائمة المراجعة ممتلئة (8 كاميرات)',
-    'lsel.added': 'أُضيفت {0} للمراجعة ({1}/8)', 'lsel.pb1': '⏪ مراجعة آخر دقيقة', 'lsel.pb10': '⏪ مراجعة آخر 10 دقائق', 'lsel.goPb': '▶ فتح المراجعة ({0} كاميرا)',
-    'ex.btn': '⬇ تصدير فيديو', 'ex.title': 'تصدير مقطع فيديو MP4', 'ex.openFirst': 'افتح مراجعة أولًا', 'ex.cams': 'الكاميرات: {0}', 'ex.from': 'من (يوم {0})', 'ex.dur': 'المدة',
+    'lsel.tile': 'مربع {0}', 'lsel.snap': 'لقطة', 'lsel.audio': 'الصوت', 'lsel.addPb': 'أضف لقائمة المراجعة ({0}/8)', 'lsel.inPb': 'في قائمة المراجعة ({0}/8)', 'lsel.pbFull': 'قائمة المراجعة ممتلئة (8 كاميرات)',
+    'lsel.added': 'أُضيفت {0} للمراجعة ({1}/8)', 'lsel.pb1': 'مراجعة آخر دقيقة', 'lsel.pb10': 'مراجعة آخر 10 دقائق', 'lsel.goPb': 'فتح المراجعة ({0} كاميرا)',
+    'ex.btn': 'تصدير فيديو', 'ex.title': 'تصدير مقطع فيديو MP4', 'ex.openFirst': 'افتح مراجعة أولًا', 'ex.cams': 'الكاميرات: {0}', 'ex.from': 'من (يوم {0})', 'ex.dur': 'المدة',
     'ex.m1': 'دقيقة', 'ex.m2': 'دقيقتان', 'ex.m5': '5 دقائق', 'ex.m10': '10 دقائق', 'ex.m15': '15 دقيقة', 'ex.m30': '30 دقيقة', 'ex.m60': 'ساعة',
     'ex.note': 'يُحفظ في الفيديوهات ← OnzView بنفس جودة التسجيل الأصلي (Main) بدون إعادة ترميز، ومعه ملف نصي بالبيانات وبصمة SHA-256، ويُسجّل في التدقيق. الجهاز يرسل التسجيل بسرعة التشغيل العادية تقريبًا: مقطع 10 دقائق يستغرق حوالي 10 دقائق. لاختيار كاميرا واحدة اضغط اسمها في الشريط الزمني.',
     'ex.start': 'ابدأ التصدير', 'ex.panel': 'التصدير', 'ex.st.queued': 'في الانتظار', 'ex.st.running': 'جارٍ', 'ex.st.done': 'تم', 'ex.st.short': 'تم جزئيًا (انتهى التسجيل قبل نهاية المدة)', 'ex.st.failed': 'فشل', 'ex.st.cancelled': 'أُلغي',
@@ -483,6 +521,7 @@ const I18N = {
     'pf.gpuNa': 'لا يُقاس دون أدوات المصنّع', 'pf.ram': 'الذاكرة', 'pf.net': 'الوارد من الأجهزة', 'pf.streams': 'البث النشط', 'pf.hw': 'فك ترميز بالكرت', 'pf.drops': 'إطارات مفقودة',
     'pf.cpuChart': 'استهلاك المعالج', 'pf.netChart': 'الوارد من أجهزة التسجيل (Mbps)', 'pf.perStream': 'أداء كل بث', 'pf.res': 'الدقة', 'pf.type': 'النوع', 'pf.decoder': 'فك الترميز',
     'pf.bitrate': 'المعدل', 'pf.buffer': 'المخزن', 'pf.dropsCol': 'فك/عرض/انتظار', 'pf.q.sub': 'Sub', 'pf.q.main': 'Main', 'pf.q.playback': 'مراجعة', 'pf.noStreams': 'لا يوجد بث مفتوح الآن',
+    'ng.monitor': 'المراقبة', 'ng.manage': 'الإدارة', 'ng.system': 'النظام', 'nav.collapse': 'تصغير القائمة / توسيعها',
     'lp.title': 'وضع الأجهزة الضعيفة', 'lp.mode': 'الوضع', 'lp.auto': 'تلقائي', 'lp.on': 'تشغيل دايمًا', 'lp.off': 'إيقاف',
     'lp.hint': 'لما يشتغل: أقصى {0} كاميرا بتتعرض في نفس الوقت، وفك الترميز بالمعالج بيستخدم طرق أسرع (جودة أقل شوية)، والفيديو بيقف لما تصغّر البرنامج. التسجيلات والتصدير مش بيتأثروا.',
     'lp.isOn': 'شغّال', 'lp.isOff': 'مش شغّال', 'lp.r.user': 'انت مشغّله', 'lp.r.off': 'انت موقفه', 'lp.r.software': 'الجهاز ده مفيهوش فك ترميز بكارت الشاشة', 'lp.r.ram': 'الذاكرة أقل من 6 جيجا', 'lp.r.cpu': 'المعالج نواتين أو أقل', 'lp.r.notNeeded': 'الجهاز قوي كفاية',
@@ -505,12 +544,12 @@ const I18N = {
     'find.camera.offline': 'الكاميرا مفصولة', 'find.camera.unchecked': 'تعذّر فحص الكاميرا', 'find.camera.noRecording24h': 'لم تسجّل شيئًا آخر 24 ساعة',
     'find.retention.short': 'أيام الحفظ أقل من المطلوب', 'find.camera.duplicate': 'كاميرا مكررة (MAC/رقم تسلسلي)', 'find.camera.duplicateIP': 'نفس IP على أكثر من جهاز',
     'health.btn': 'لماذا يتقطع؟', 'health.none': 'لا يوجد فيديو مفتوح', 'health.hint': 'اترك الفيديو يعمل دقيقة ثم افتح هذه النافذة. العدّادات تراكمية منذ فتح كل فيديو، وتتحدث كل ثانيتين.',
-    'live.all': '▶ الكل', 'live.allHint': 'عرض كل كاميرات هذا الجهاز', 'live.over64': 'الجهاز به {0} كاميرا؛ عُرضت أول 64 فقط',
+    'live.all': 'الكل', 'live.allHint': 'عرض كل كاميرات هذا الجهاز', 'live.over64': 'الجهاز به {0} كاميرا؛ عُرضت أول 64 فقط',
     'live.drop': 'اسحب كاميرا هنا', 'live.connecting': 'جارٍ الاتصال…', 'live.retry': 'انقطع البث — إعادة المحاولة', 'live.noGroups': 'لا توجد مجموعات بعد',
     'live.group': 'مجموعة', 'live.layoutTag': 'توزيع', 'live.empty': 'لا توجد كاميرات في الشبكة', 'live.layoutName': 'اسم التوزيع', 'live.groupName': 'اسم المجموعة',
     'live.layoutSaved': 'تم حفظ التوزيع', 'live.groupSaved': 'تم حفظ المجموعة', devices: 'جهاز', offline: 'غير متصل',
     'pb.date': 'التاريخ', 'pb.time': 'الوقت', 'pb.add': 'إضافة كاميرا — نقر مزدوج', 'pb.open': 'فتح المراجعة',
-    'pb.count': 'الكاميرات المختارة ({0} من 8)', 'pb.remove': '✕ إزالة', 'pb.needCam': 'اختر كاميرا واحدة على الأقل', 'pb.loading': 'جارٍ التحميل…',
+    'pb.count': 'الكاميرات المختارة ({0} من 8)', 'pb.remove': 'إزالة', 'pb.needCam': 'اختر كاميرا واحدة على الأقل', 'pb.loading': 'جارٍ التحميل…',
     'pb.back': 'رجوع 30 ثانية', 'pb.fwd': 'تقديم 30 ثانية', 'pb.play': 'تشغيل/إيقاف', 'pb.lgRec': 'تسجيل متاح', 'pb.lgGap': 'لا يوجد تسجيل',
     'pb.lgCur': 'المؤشر المشترك — اسحب للانتقال', 'pb.pick': 'اختر الكاميرات والوقت ثم «فتح المراجعة»', 'pb.gapUntil': 'لا يوجد تسجيل الآن — يبدأ {0}', 'pb.drift': 'انحراف {0}ث',
     'pb.spans': ['24س', '6س', 'ساعة', '15د'],
@@ -589,7 +628,7 @@ const I18N = {
     'scan.rangesTitle': 'Scan network', 'scan.start': 'Start scan',
     'scan.rangesHint': 'This PC\'s own network (current VLAN) is always scanned. For other VLANs enter their ranges, one per line (up to 4096 addresses): 192.168.20.0/24, 10.0.30.1-254 or a single address. They are saved for next time. This PC must be able to reach those networks (routing).',
     'scan.busyRanges': 'Scanning the network and ranges… (can take up to a minute)', 'scan.ports': 'open ports: {0}',
-    'scan.btn': '🔍 Scan network for NVRs', 'scan.busy': 'Scanning the network… (a few seconds)', 'scan.title': 'Devices on the network ({0})',
+    'scan.btn': 'Scan network for NVRs', 'scan.busy': 'Scanning the network… (a few seconds)', 'scan.title': 'Devices on the network ({0})',
     'scan.onlyRec': 'Recorders only (NVR/DVR)', 'scan.type': 'Type', 'scan.model': 'Model', 'scan.ip': 'IP', 'scan.serial': 'Serial number',
     'scan.ch': 'Channels', 'scan.fw': 'Firmware', 'scan.add': 'Add', 'scan.added': 'Added: {0}', 'scan.inactive': 'Not activated',
     'scan.inactiveTip': 'Device not activated: activate it first (admin password) from a browser or the SADP tool, then scan again',
@@ -601,9 +640,9 @@ const I18N = {
     'mdl.hint': 'Tick the PTZ models. Every camera of that model gets the PTZ badge and shows under “PTZ only”.', 'mdl.byName': 'Known PTZ from the model name', 'mdl.unknown': '(model not reported by the NVR)',
     'snap.live': 'Snapshot of the selected camera (at the current stream resolution)', 'snap.pb': 'Snapshot of the selected camera, or all cameras if none is selected', 'snap.folder': 'Open snapshots folder',
     'snap.ok': 'Saved {0} snapshot(s) to Pictures → OnzView ({1}) and recorded in the audit log',
-    'lsel.tile': 'Tile {0}', 'lsel.snap': 'Snapshot', 'lsel.audio': 'Sound', 'lsel.addPb': '➕ Add to playback list ({0}/8)', 'lsel.inPb': '✓ In playback list ({0}/8)', 'lsel.pbFull': 'Playback list is full (8 cameras)',
-    'lsel.added': 'Added {0} to playback ({1}/8)', 'lsel.pb1': '⏪ Review last minute', 'lsel.pb10': '⏪ Review last 10 minutes', 'lsel.goPb': '▶ Open playback ({0} cameras)',
-    'ex.btn': '⬇ Export video', 'ex.title': 'Export MP4 clip', 'ex.openFirst': 'Open playback first', 'ex.cams': 'Cameras: {0}', 'ex.from': 'From (day {0})', 'ex.dur': 'Duration',
+    'lsel.tile': 'Tile {0}', 'lsel.snap': 'Snapshot', 'lsel.audio': 'Sound', 'lsel.addPb': 'Add to playback list ({0}/8)', 'lsel.inPb': 'In playback list ({0}/8)', 'lsel.pbFull': 'Playback list is full (8 cameras)',
+    'lsel.added': 'Added {0} to playback ({1}/8)', 'lsel.pb1': 'Review last minute', 'lsel.pb10': 'Review last 10 minutes', 'lsel.goPb': 'Open playback ({0} cameras)',
+    'ex.btn': 'Export video', 'ex.title': 'Export MP4 clip', 'ex.openFirst': 'Open playback first', 'ex.cams': 'Cameras: {0}', 'ex.from': 'From (day {0})', 'ex.dur': 'Duration',
     'ex.m1': '1 minute', 'ex.m2': '2 minutes', 'ex.m5': '5 minutes', 'ex.m10': '10 minutes', 'ex.m15': '15 minutes', 'ex.m30': '30 minutes', 'ex.m60': '1 hour',
     'ex.note': 'Saved to Videos → OnzView at the original recording quality (main stream), not re-encoded, with a text file of details and a SHA-256 fingerprint; recorded in the audit log. The NVR sends recordings at about normal speed: a 10-minute clip takes about 10 minutes. To export one camera only, click its name on the timeline.',
     'ex.start': 'Start export', 'ex.panel': 'Exports', 'ex.st.queued': 'Queued', 'ex.st.running': 'Running', 'ex.st.done': 'Done', 'ex.st.short': 'Partial (recording ended early)', 'ex.st.failed': 'Failed', 'ex.st.cancelled': 'Cancelled',
@@ -631,6 +670,7 @@ const I18N = {
     'pf.gpuNa': 'not measurable without vendor tools', 'pf.ram': 'Memory', 'pf.net': 'Incoming from devices', 'pf.streams': 'Active streams', 'pf.hw': 'Hardware decode', 'pf.drops': 'Dropped frames',
     'pf.cpuChart': 'CPU usage', 'pf.netChart': 'Incoming from recorders (Mbps)', 'pf.perStream': 'Per-stream performance', 'pf.res': 'Resolution', 'pf.type': 'Type', 'pf.decoder': 'Decoder',
     'pf.bitrate': 'Bitrate', 'pf.buffer': 'Buffer', 'pf.dropsCol': 'decode/display/wait', 'pf.q.sub': 'Sub', 'pf.q.main': 'Main', 'pf.q.playback': 'Playback', 'pf.noStreams': 'No stream open now',
+    'ng.monitor': 'Monitoring', 'ng.manage': 'Management', 'ng.system': 'System', 'nav.collapse': 'Collapse / expand menu',
     'lp.title': 'Weak-machine mode', 'lp.mode': 'Mode', 'lp.auto': 'Automatic', 'lp.on': 'Always on', 'lp.off': 'Off',
     'lp.hint': 'When on: at most {0} cameras play at the same time, CPU decoding uses faster methods (slightly lower quality), and video stops while the app is minimized. Recordings and exports are not affected.',
     'lp.isOn': 'On', 'lp.isOff': 'Off', 'lp.r.user': 'turned on by you', 'lp.r.off': 'turned off by you', 'lp.r.software': 'this PC has no GPU video decoding', 'lp.r.ram': 'less than 6 GB of memory', 'lp.r.cpu': '2 or fewer CPU threads', 'lp.r.notNeeded': 'this PC is strong enough',
@@ -653,7 +693,7 @@ const I18N = {
     'find.camera.offline': 'Camera offline', 'find.camera.unchecked': 'Camera could not be checked', 'find.camera.noRecording24h': 'Nothing recorded in 24h',
     'find.retention.short': 'Retention below requirement', 'find.camera.duplicate': 'Duplicate camera (MAC/serial)', 'find.camera.duplicateIP': 'Same IP on several devices',
     'health.btn': 'Why is it stuttering?', 'health.none': 'No video open', 'health.hint': 'Let the video run for a minute, then open this. Counters are cumulative since each video opened and refresh every 2 seconds.',
-    'live.all': '▶ All', 'live.allHint': 'Show every camera of this device', 'live.over64': 'This device has {0} cameras; showing the first 64',
+    'live.all': 'All', 'live.allHint': 'Show every camera of this device', 'live.over64': 'This device has {0} cameras; showing the first 64',
     'live.drop': 'Drop a camera here', 'live.connecting': 'Connecting…', 'live.retry': 'Stream lost — retrying', 'live.noGroups': 'No groups yet',
     'live.group': 'group', 'live.layoutTag': 'layout', 'live.empty': 'No cameras in the grid', 'live.layoutName': 'Layout name', 'live.groupName': 'Group name',
     'live.layoutSaved': 'Layout saved', 'live.groupSaved': 'Group saved', devices: 'devices', offline: 'offline',
@@ -726,8 +766,10 @@ function applyLang() {
   document.querySelectorAll('[data-t]').forEach(e => e.title = t(e.dataset.t));
   document.querySelectorAll('.langBtn').forEach(b => b.textContent = LANG === 'ar' ? 'English' : 'العربية');
   document.title = t('app');
+  if (typeof setTitle === 'function') { setTitle(); navTitles(); }
 }
 
+const ICO = {volOff:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>',volOn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>',zoomIn:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg>',zoomOut:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6"/></svg>',left:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',right:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',full:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',snap:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',folder:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>',prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5l-10 7 10 7z"/></svg>',next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg>',search:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6l-7 6 7 6zM20 6l-7 6 7 6z"/></svg>',play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>',download:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',stop:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10"/></svg>',user:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>',grid:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/><path d="M12 4v16M4 12h16"/></svg>'};
 // ---------- bridge ----------
 const pend = {}; let seq = 1;
 window.__reply = (id, r) => { const p = pend[id]; if (!p) return; delete pend[id]; r.ok ? p.res(r.data) : p.rej(r); };
@@ -798,12 +840,12 @@ function enter(s) {
   LANG = s.lang || s.user.lang || LANG; applyLang();
   $('#auth').classList.add('hide'); $('#app').classList.remove('hide');
   document.querySelectorAll('[data-perm]').forEach(x => x.classList.toggle('hide', !can(x.dataset.perm)));
-  $('#meBtn').textContent = s.user.username + ' · ' + t('role')[s.user.role];
+  meLabel(s.user);
   view = null;
   api('init').then(i => { const b = $('#mediaBanner'); b.classList.toggle('hide', !i.mediaErr); b.textContent = t('media.missing') + (i.mediaErr || ''); }).catch(() => {});
   show(can('diag') ? 'dash' : 'live'); bellTick();
 }
-$('#langBtn').onclick = async () => { LANG = LANG === 'ar' ? 'en' : 'ar'; try { await api('setLang', {lang: LANG}); } catch (e) {} applyLang(); $('#meBtn').textContent = session.user.username + ' · ' + t('role')[session.user.role]; const v = view; view = null; show(v); };
+$('#langBtn').onclick = async () => { LANG = LANG === 'ar' ? 'en' : 'ar'; try { await api('setLang', {lang: LANG}); } catch (e) {} applyLang(); meLabel(session.user); const v = view; view = null; show(v); };
 $('#meBtn').onclick = async () => {
   const f = col(); const v = await modal(session.user.username, f, [[t('me.password'), 'pw'], [t('me.logout'), 'out', true], [t('cancel'), null]]);
   if (v === 'out') { try { await api('logout'); } catch (e) {} showAuth(false); }
@@ -819,6 +861,21 @@ function stopAll() { if (live.active) { live.active = false; clearInterval(live.
 let view = null;
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.v));
 let bgView = null; // live/pb kept running (videos hidden) while the Performance screen is open
+function meLabel(u) { const b = $('#meBtn'); b.innerHTML = ICO.user; b.append(el('span', null, u.username + ' · ' + t('role')[u.role])); b.title = u.username; }
+function setTitle() { $('#ptitle').textContent = view ? t('nav.' + view) : ''; }
+function navTitles() { document.querySelectorAll('.side nav button').forEach(b => b.title = document.body.classList.contains('navc') ? b.textContent : ''); }
+// The sidebar slides in and out; native video windows must follow the
+// tiles every frame of the slide, not only at the end.
+function toggleNav() {
+  const c = document.body.classList.toggle('navc');
+  try { localStorage.setItem('navc', c ? '1' : ''); } catch (e) {}
+  navTitles();
+  const end = performance.now() + 260;
+  (function follow() { liveRects(true); pbRects(true); if (performance.now() < end) requestAnimationFrame(follow); else drawTL(); })();
+}
+$('#navToggle').onclick = toggleNav;
+$('#menuBtn').onclick = toggleNav;
+try { if (localStorage.getItem('navc')) document.body.classList.add('navc'); } catch (e) {}
 function show(v) {
   if (v === view) return;
   const from = view;
@@ -826,12 +883,12 @@ function show(v) {
   else {
     if (from === 'live' || bgView === 'live') { if (!(v === 'live' && bgView === 'live')) liveLeave(); }
     if (from === 'pb' || bgView === 'pb') { if (!(v === 'pb' && bgView === 'pb')) pbLeave(); }
-    if (bgView && v === bgView) { api('video.hidden', {Hidden: false}).catch(() => {}); view = v; bgView = null;
+    if (bgView && v === bgView) { api('video.hidden', {Hidden: false}).catch(() => {}); view = v; setTitle(); bgView = null;
       document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
       document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v)); return; }
     if (bgView) { api('video.hidden', {Hidden: false}).catch(() => {}); bgView = null; }
   }
-  view = v;
+  view = v; setTitle();
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   if (v === 'live') liveEnter();
@@ -1579,7 +1636,7 @@ $('#bkFile').onchange = async () => {
 };
 // ---------- LIVE: audio, digital zoom, full screen ----------
 const lvx = {audio: -1, dz: {}};
-function audioBtn() { $('#bAudio').textContent = lvx.audio === live.sel && lvx.audio >= 0 ? '🔊' : '🔇'; }
+function audioBtn() { $('#bAudio').innerHTML = lvx.audio === live.sel && lvx.audio >= 0 ? ICO.volOn : ICO.volOff; }
 $('#bAudio').onclick = async () => {
   const on = lvx.audio !== live.sel;
   try { await api('live.audio', {Idx: live.sel, On: on, Volume: +$('#lVol').value}); lvx.audio = on ? live.sel : -1; audioBtn(); if (on) toast(t('lv.audioHint')); } catch (e) { fail(e); }
@@ -1700,26 +1757,26 @@ function selPanel() {
   box.textContent = '';
   if (!id) { box.classList.add('hide'); return; }
   box.classList.remove('hide'); box.style.display = 'flex';
-  const head = el('div', 'row'); head.append(el('b', 'grow', s.label || id), Object.assign(el('button', 'mini', '✕'), {onclick: () => box.classList.add('hide')}));
+  const head = el('div', 'row'); head.append(el('b', 'grow', s.label || id), Object.assign(el('button', 'mini ic'), {innerHTML: ICO.x, onclick: () => box.classList.add('hide')}));
   box.append(head, el('div', 'sec', (s.dev || '') + ' · ' + t('lsel.tile', i + 1)));
-  const btn = (txt, f, cls) => { const b = el('button', cls || '', txt); b.onclick = f; box.append(b); return b; };
+  const btn = (txt, f, cls, ic) => { const b = el('button', cls || ''); if (ic) b.innerHTML = ICO[ic]; b.append(el('span', null, txt)); b.onclick = f; box.append(b); return b; };
   if (can('playback')) {
     const inList = pb.chosen.some(c => c.ID === id);
     btn(inList ? t('lsel.inPb', pb.chosen.length) : t('lsel.addPb', pb.chosen.length), () => {
       if (pb.chosen.some(c => c.ID === id)) return;
       if (pb.chosen.length >= 8) return toast(t('lsel.pbFull'), true);
       pb.chosen.push({ID: id, Label: s.label || id}); toast(t('lsel.added', s.label || '', pb.chosen.length)); selPanel();
-    }, inList ? '' : 'primary').disabled = inList;
+    }, inList ? '' : 'primary', inList ? 'check' : 'plus').disabled = inList;
     const ago = (m, k) => btn(t(k), () => {
       if (!pb.chosen.some(c => c.ID === id)) { if (pb.chosen.length >= 8) pb.chosen.shift(); pb.chosen.push({ID: id, Label: s.label || id}); }
       const d = new Date(Date.now() - m * 6e4); $('#pdate').value = ymd(d); $('#ptime').value = hms(d);
       show('pb'); setTimeout(() => $('#bOpen').click(), 300);
-    });
+    }, '', 'back');
     ago(1, 'lsel.pb1'); ago(10, 'lsel.pb10');
-    if (pb.chosen.length) btn(t('lsel.goPb', pb.chosen.length), () => show('pb'));
+    if (pb.chosen.length) btn(t('lsel.goPb', pb.chosen.length), () => show('pb'), '', 'play');
   }
-  btn('📷 ' + t('lsel.snap'), () => doSnap('live', i));
-  btn((lvx.audio === i ? '🔊 ' : '🔇 ') + t('lsel.audio'), () => { $('#bAudio').click(); setTimeout(selPanel, 300); });
+  btn(t('lsel.snap'), () => doSnap('live', i), '', 'snap');
+  btn(t('lsel.audio'), () => { $('#bAudio').click(); setTimeout(selPanel, 300); }, '', lvx.audio === i ? 'volOn' : 'volOff');
   btn(t('live.zoom'), () => toggleZoom(i));
 }
 // ---------- VIDEO EXPORT (MP4) ----------
@@ -1742,7 +1799,7 @@ async function exPoll() {
   const box = $('#exPanel'); box.textContent = '';
   if (!js || !js.length) { box.classList.add('hide'); return; }
   box.classList.remove('hide'); box.style.display = 'flex';
-  const head = el('div', 'row'); head.append(el('b', 'grow', t('ex.panel')), Object.assign(el('button', 'mini', '📁'), {onclick: () => api('export.open').catch(fail)}), Object.assign(el('button', 'mini', '✕'), {onclick: () => box.classList.add('hide')}));
+  const head = el('div', 'row'); head.append(el('b', 'grow', t('ex.panel')), Object.assign(el('button', 'mini ic'), {innerHTML: ICO.folder, onclick: () => api('export.open').catch(fail)}), Object.assign(el('button', 'mini ic'), {innerHTML: ICO.x, onclick: () => box.classList.add('hide')}));
   box.append(head);
   let active = false;
   for (const j of js.slice(0, 20)) {
@@ -1751,7 +1808,7 @@ async function exPoll() {
     const st = el('span', 'sec', t('ex.st.' + j.state) + (j.state === 'running' ? ' ' + Math.round(j.progress * 100) + '%' : ''));
     st.style.color = j.state === 'done' ? 'var(--ok)' : j.state === 'failed' ? 'var(--bad)' : j.state === 'short' ? 'var(--warn)' : '';
     const line = el('div', 'row'); line.append(el('span', 'grow', j.camera), st);
-    if (run) line.append(Object.assign(el('button', 'mini', '■'), {title: t('cancel'), onclick: () => api('export.cancel', {ID: j.id}).then(exPoll)}));
+    if (run) line.append(Object.assign(el('button', 'mini ic'), {innerHTML: ICO.stop, title: t('cancel'), onclick: () => api('export.cancel', {ID: j.id}).then(exPoll)}));
     r.append(line, el('div', 'sec', ymd(new Date(j.from)) + ' ' + hms(new Date(j.from)) + ' → ' + hms(new Date(j.to))));
     if (j.state === 'running') { const b = el('div'); b.style.cssText = 'height:4px;background:var(--line);border-radius:2px'; const f = el('div'); f.style.cssText = `height:4px;width:${Math.round(j.progress * 100)}%;background:var(--accent);border-radius:2px`; b.append(f); r.append(b); }
     if (j.err) r.append(el('div', 'sec', j.err));
