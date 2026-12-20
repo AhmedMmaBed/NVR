@@ -72,6 +72,17 @@ var HWDec = "d3d11va"
 // nvcuda.dll") before falling back, garbling the first frames every time.
 var swOnly atomic.Bool
 
+// LowPower is the weak-machine mode (set by the app). Live streams loaded
+// while it is on skip the in-loop deblocking filter and use libavcodec's
+// fast paths: roughly a third less CPU per stream when decoding in
+// software, at the cost of slight blockiness. No effect on hardware decoding
+// or on playback/export, which keep full quality.
+var LowPower atomic.Bool
+
+// SoftwareOnly reports whether this PC has already fallen back to software
+// decoding (no usable GPU decoder).
+func SoftwareOnly() bool { return swOnly.Load() }
+
 // EffectiveHWDec is what new players will use.
 func EffectiveHWDec() string {
 	if swOnly.Load() {
@@ -213,7 +224,19 @@ func (m *mpv) Load(s provider.Stream, mode Mode) error {
 		_ = m.setProp("demuxer-readahead-secs", "1")
 		_ = m.setProp("demuxer-max-bytes", "8MiB")
 		_ = m.setProp("demuxer-lavf-analyzeduration", "1")
+		if LowPower.Load() {
+			_ = m.setProp("vd-lavc-skiploopfilter", "all")
+			_ = m.setProp("vd-lavc-fast", "yes")
+			_ = m.setProp("framedrop", "decoder+vo") // never fall behind live
+		} else {
+			_ = m.setProp("vd-lavc-skiploopfilter", "default")
+			_ = m.setProp("vd-lavc-fast", "no")
+			_ = m.setProp("framedrop", "vo")
+		}
 	} else {
+		_ = m.setProp("vd-lavc-skiploopfilter", "default")
+		_ = m.setProp("vd-lavc-fast", "no")
+		_ = m.setProp("framedrop", "vo")
 		_ = m.setProp("cache", "yes")
 		_ = m.setProp("cache-secs", "4")
 		_ = m.setProp("demuxer-readahead-secs", "4")
@@ -242,6 +265,21 @@ func (m *mpv) SetPause(p bool) error {
 		v = "yes"
 	}
 	return m.setProp("pause", v)
+}
+
+// SetVideo turns video decoding off (stream stays connected, nothing is
+// decoded) or back on. Used while the window is minimized in low-power mode.
+func (m *mpv) SetVideo(on bool) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.h == 0 {
+		return nil
+	}
+	v := "no"
+	if on {
+		v = "auto"
+	}
+	return m.setProp("vid", v)
 }
 
 func (m *mpv) SetAudio(on bool, volume int) error {

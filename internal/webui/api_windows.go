@@ -15,6 +15,7 @@ import (
 
 	"github.com/ammarnabileg/nvr/internal/catalog"
 	"github.com/ammarnabileg/nvr/internal/live"
+	"github.com/ammarnabileg/nvr/internal/lowpower"
 	"github.com/ammarnabileg/nvr/internal/media"
 	"github.com/ammarnabileg/nvr/internal/playback"
 	"github.com/ammarnabileg/nvr/internal/provider"
@@ -267,6 +268,17 @@ func (a *App) handle(method string, raw json.RawMessage) (any, error) {
 		return a.healthStatus(), nil
 	case "perf":
 		return a.perf(), nil
+	case "perf.lowpower":
+		var in struct{ Mode string }
+		_ = json.Unmarshal(raw, &in)
+		if in.Mode == "" {
+			return a.lowPowerInfo(), nil
+		}
+		user := ""
+		if u := a.currentUser(); u != nil {
+			user = u.Username
+		}
+		return a.setLowPower(user, in.Mode)
 	case "dash":
 		cams, _ := a.Cat.Search("", 0)
 		devs, _ := a.Cat.Devices()
@@ -527,6 +539,11 @@ type liveState struct {
 	// stream: "main", "sub", or ""/"auto" = sub in the grid, main when a
 	// tile is enlarged (64 main streams would overload a PC without GPU)
 	stream string
+	// last apply, kept so a change of the weak-machine mode re-applies it
+	cells   map[int]string
+	zoom    int
+	lowOn   bool
+	applied bool
 }
 
 func newLiveState(a *App) *liveState {
@@ -562,14 +579,41 @@ func (ls *liveState) apply(grid int, cells map[int]string, zoom int) error {
 	if ls.a.MediaErr != nil {
 		return ls.a.MediaErr
 	}
+	low, _ := ls.a.lowPower()
+	decoded := lowpower.Decoded(grid, low)
 	ls.mu.Lock()
 	old := ls.grid
 	ls.grid = grid
+	ls.cells, ls.zoom, ls.lowOn, ls.applied = cells, zoom, low, true
+	oldBound := make([]int, 0, len(ls.bound))
+	for i := range ls.bound {
+		oldBound = append(oldBound, i)
+	}
 	ls.mu.Unlock()
 	for i := grid; i < old; i++ { // shrink: free decoders/GPU
 		ls.unbind(i)
 	}
-	for i := 0; i < grid; i++ {
+	for _, i := range oldBound { // weak-machine cap: free decoders past it
+		if i >= decoded && i < grid {
+			ls.unbind(i)
+		}
+	}
+	for i := decoded; i < grid; i++ { // over the cap: shown, not decoded
+		cam := cells[i]
+		ls.mgr.Clear(i)
+		ls.a.video.setShow(fmt.Sprintf("live:%d", i), false)
+		ls.mu.Lock()
+		t := &tileInfo{Cam: cam}
+		if cam != "" {
+			t.State, t.Msg = "limited", fmt.Sprintf(tr("وضع الأجهزة الضعيفة: أول %d كاميرا بس", "Weak-machine mode: first %d cameras only"), decoded)
+			if c, err := ls.a.Cat.Camera(cam); err == nil {
+				t.Label, t.Dev = c.Label(), c.DeviceName
+			}
+		}
+		ls.tiles[i] = t
+		ls.mu.Unlock()
+	}
+	for i := 0; i < decoded; i++ {
 		cam := cells[i]
 		ls.mu.Lock()
 		t := ls.tiles[i]
@@ -612,6 +656,20 @@ func (ls *liveState) apply(grid int, cells map[int]string, zoom int) error {
 	return nil
 }
 
+// reapply re-runs the last layout (weak-machine mode changed).
+func (ls *liveState) reapply() {
+	ls.mu.Lock()
+	ok, grid, zoom := ls.applied, ls.grid, ls.zoom
+	cells := map[int]string{}
+	for k, v := range ls.cells {
+		cells[k] = v
+	}
+	ls.mu.Unlock()
+	if ok {
+		_ = ls.apply(grid, cells, zoom)
+	}
+}
+
 func (ls *liveState) unbind(i int) {
 	ls.mgr.Unbind(i) // stops the session before the player is destroyed
 	ls.mu.Lock()
@@ -645,8 +703,18 @@ func (ls *liveState) snapshot() map[string]any {
 			online++
 		}
 	}
+	// auto mode can switch on mid-session (first stream fell back to
+	// software decoding): re-apply so the cap takes effect without waiting
+	// for the user to change the layout.
+	low, why := ls.a.lowPower()
+	ls.mu.Lock()
+	changed := ls.applied && low != ls.lowOn
+	ls.mu.Unlock()
+	if changed {
+		go ls.reapply()
+	}
 	all, _ := ls.a.Cat.Devices()
-	return map[string]any{"tiles": tiles, "devices": len(all), "offline": func() int {
+	return map[string]any{"tiles": tiles, "devices": len(all), "lowPower": map[string]any{"on": low, "reason": why, "cap": lowpower.Cap}, "offline": func() int {
 		n := 0
 		for _, d := range devs {
 			if !d.Connected {

@@ -67,5 +67,11 @@ type Controls interface {
 	Snapshot(path string) error
 }
 
+// VideoSwitch is optional (type-assert): stop/resume decoding without
+// dropping the connection.
+type VideoSwitch interface {
+	SetVideo(on bool) error
+}
+
 // Factory creates a player bound to a native window handle (HWND on Windows).
 type Factory func(window uintptr) (Player, error)

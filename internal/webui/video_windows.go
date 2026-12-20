@@ -41,6 +41,9 @@ type videoLayer struct {
 	tasks chan func()
 	last  win.RECT
 	icon  bool
+	// onIconic is called (off the video thread) when the main window is
+	// minimized or restored.
+	onIconic func(minimized bool)
 }
 
 type vwin struct {
@@ -118,8 +121,13 @@ func (v *videoLayer) follow() {
 		ic := win.IsIconic(v.main)
 		v.mu.Lock()
 		changed := r != v.last || ic != v.icon
+		iconChanged := ic != v.icon
 		v.last, v.icon = r, ic
+		cb := v.onIconic
 		v.mu.Unlock()
+		if iconChanged && cb != nil {
+			go cb(ic)
+		}
 		if changed {
 			v.do(func() {
 				v.mu.Lock()

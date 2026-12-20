@@ -72,3 +72,12 @@ Sites can have several VLANs. Discovery therefore has two parts:
 - Only discovery queries are sent: no passwords, no settings changed.
 - Open: whether Hikvision firmware answers SADP sent unicast (field test); without it,
   devices in other VLANs show as "unknown (Hikvision)" with IP and ports, no model/serial.
+
+## 2026-12-20 — Weak-machine mode
+
+The app must stay light on any PC. A weak-machine mode (Performance page: Automatic / Always on / Off) does three things while on:
+- At most 16 live tiles decode at once; tiles past that show a notice instead of video.
+- Live streams decoded in software skip the in-loop deblocking filter and use libavcodec's fast paths (`vd-lavc-skiploopfilter=all`, `vd-lavc-fast`, `framedrop=decoder+vo`). Slightly blockier picture, much less CPU. No effect on hardware decoding, playback or export.
+- Live decoding stops while the window is minimized (`vid=no`); it returns at the next key frame on restore.
+
+Automatic switches on only for clearly weak machines: a stream already fell back to software decoding, less than 6 GB RAM, or 2 or fewer logical CPUs. A 4-core i3/i5 with an integrated GPU stays in normal mode. The thresholds are estimates and still need measuring on real hardware.

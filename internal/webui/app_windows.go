@@ -114,6 +114,10 @@ func (a *App) Run() error {
 	hwnd := win.HWND(uintptr(a.w.Window()))
 	win.ShowWindow(hwnd, win.SW_MAXIMIZE)
 	a.video = newVideoLayer(hwnd, a.NewVideo)
+	a.video.mu.Lock()
+	a.video.onIconic = a.onMinimized
+	a.video.mu.Unlock()
+	a.lowPower() // engine flag set before the first stream loads
 	a.live = newLiveState(a)
 
 	// One async bridge: api(method, argsJSON, callbackID). Work runs off the

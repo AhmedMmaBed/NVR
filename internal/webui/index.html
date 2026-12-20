@@ -219,6 +219,9 @@ header{background:linear-gradient(180deg,#0b1a2e,#081424)}
 <section class="view" id="v-perf">
   <main class="scrollmain" style="gap:12px">
     <div class="row"><span style="font-size:18px;font-weight:700" data-i="nav.perf"></span><span class="sec grow" data-i="pf.hint"></span></div>
+    <div class="panel"><h4 data-i="lp.title"></h4>
+      <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><label class="f"><span data-i="lp.mode"></span><select id="lpMode"><option value="auto" data-i="lp.auto"></option><option value="on" data-i="lp.on"></option><option value="off" data-i="lp.off"></option></select></label><span id="lpState" class="sec grow"></span></div>
+      <div class="sec" data-i="lp.hint" style="margin-top:6px"></div></div>
     <div class="kpis" id="pKpi"></div>
     <div class="g2">
       <div class="panel"><h4 data-i="pf.cpuChart"></h4><canvas id="pCpu"></canvas><div class="legend"><span><i style="background:#1f9bff"></i><span data-i="pf.cpu"></span></span><span><i style="background:#9b7bff"></i><span data-i="pf.appCpu"></span></span></div></div>
@@ -456,6 +459,10 @@ const I18N = {
     'pf.gpuNa': 'لا يُقاس دون أدوات المصنّع', 'pf.ram': 'الذاكرة', 'pf.net': 'الوارد من الأجهزة', 'pf.streams': 'البث النشط', 'pf.hw': 'فك ترميز بالكرت', 'pf.drops': 'إطارات مفقودة',
     'pf.cpuChart': 'استهلاك المعالج', 'pf.netChart': 'الوارد من أجهزة التسجيل (Mbps)', 'pf.perStream': 'أداء كل بث', 'pf.res': 'الدقة', 'pf.type': 'النوع', 'pf.decoder': 'فك الترميز',
     'pf.bitrate': 'المعدل', 'pf.buffer': 'المخزن', 'pf.dropsCol': 'فك/عرض/انتظار', 'pf.q.sub': 'Sub', 'pf.q.main': 'Main', 'pf.q.playback': 'مراجعة', 'pf.noStreams': 'لا يوجد بث مفتوح الآن',
+    'lp.title': 'وضع الأجهزة الضعيفة', 'lp.mode': 'الوضع', 'lp.auto': 'تلقائي', 'lp.on': 'تشغيل دايمًا', 'lp.off': 'إيقاف',
+    'lp.hint': 'لما يشتغل: أقصى {0} كاميرا بتتعرض في نفس الوقت، وفك الترميز بالمعالج بيستخدم طرق أسرع (جودة أقل شوية)، والفيديو بيقف لما تصغّر البرنامج. التسجيلات والتصدير مش بيتأثروا.',
+    'lp.isOn': 'شغّال', 'lp.isOff': 'مش شغّال', 'lp.r.user': 'انت مشغّله', 'lp.r.off': 'انت موقفه', 'lp.r.software': 'الجهاز ده مفيهوش فك ترميز بكارت الشاشة', 'lp.r.ram': 'الذاكرة أقل من 6 جيجا', 'lp.r.cpu': 'المعالج نواتين أو أقل', 'lp.r.notNeeded': 'الجهاز قوي كفاية',
+    'lp.machine': '{0} معالج منطقي · {1} جيجا رام',
     'pf.tips': 'اقتراحات مبنية على القياس', 'pf.tipNone': 'لا اقتراحات حاليًا.', 'pf.tipNoHw': 'كل البث يُفك بالمعالج: هذا الجهاز بلا كرت شاشة يدعم فك الترميز. استخدم محطة بكرت شاشة.',
     'pf.tipMain': 'أكثر من 4 كاميرات مفتوحة وبعضها Main stream: استخدم Sub stream في الشبكة.', 'pf.tip265': 'بث H.265 يُفك بالمعالج: أثقل بكثير من H.264. اجعل الـSub stream على الكاميرات H.264.',
     'pf.tipCpu': 'المعالج فوق 85%: قلّل عدد الكاميرات المعروضة أو انقل البرنامج لمحطة أقوى.',
@@ -600,6 +607,10 @@ const I18N = {
     'pf.gpuNa': 'not measurable without vendor tools', 'pf.ram': 'Memory', 'pf.net': 'Incoming from devices', 'pf.streams': 'Active streams', 'pf.hw': 'Hardware decode', 'pf.drops': 'Dropped frames',
     'pf.cpuChart': 'CPU usage', 'pf.netChart': 'Incoming from recorders (Mbps)', 'pf.perStream': 'Per-stream performance', 'pf.res': 'Resolution', 'pf.type': 'Type', 'pf.decoder': 'Decoder',
     'pf.bitrate': 'Bitrate', 'pf.buffer': 'Buffer', 'pf.dropsCol': 'decode/display/wait', 'pf.q.sub': 'Sub', 'pf.q.main': 'Main', 'pf.q.playback': 'Playback', 'pf.noStreams': 'No stream open now',
+    'lp.title': 'Weak-machine mode', 'lp.mode': 'Mode', 'lp.auto': 'Automatic', 'lp.on': 'Always on', 'lp.off': 'Off',
+    'lp.hint': 'When on: at most {0} cameras play at the same time, CPU decoding uses faster methods (slightly lower quality), and video stops while the app is minimized. Recordings and exports are not affected.',
+    'lp.isOn': 'On', 'lp.isOff': 'Off', 'lp.r.user': 'turned on by you', 'lp.r.off': 'turned off by you', 'lp.r.software': 'this PC has no GPU video decoding', 'lp.r.ram': 'less than 6 GB of memory', 'lp.r.cpu': '2 or fewer CPU threads', 'lp.r.notNeeded': 'this PC is strong enough',
+    'lp.machine': '{0} logical CPUs · {1} GB RAM',
     'pf.tips': 'Suggestions from measurements', 'pf.tipNone': 'No suggestions right now.', 'pf.tipNoHw': 'Every stream is decoded on the CPU: this machine has no GPU decoder. Use a workstation with a graphics card.',
     'pf.tipMain': 'More than 4 cameras open and some on main stream: use sub stream in the grid.', 'pf.tip265': 'H.265 decoded on the CPU is much heavier than H.264. Set camera sub streams to H.264.',
     'pf.tipCpu': 'CPU above 85%: show fewer cameras or move to a stronger workstation.',
@@ -807,7 +818,7 @@ function show(v) {
   if (v === 'dash') dashLoad();
   if (v === 'events') evInit();
   if (v === 'storage') storLoad();
-  if (v === 'perf') { pf.cpu = []; pf.sys = []; pf.net = []; clearInterval(pf.timer); perfTick(); pf.timer = setInterval(perfTick, 1500); }
+  if (v === 'perf') { lpLoad(); pf.cpu = []; pf.sys = []; pf.net = []; clearInterval(pf.timer); perfTick(); pf.timer = setInterval(perfTick, 1500); }
   if (v === 'pb') { pbChosen(); spanBtns(); loadTree('ptree', $('#pq').value, pbTreeCam); drawTL(); }
 }
 setInterval(() => { const d = new Date(); $('#hclock').textContent = ymd(d) + '  ' + hms(d); }, 1000);
@@ -879,7 +890,7 @@ function paintTiles() {
     b.textContent = (i + 1) + '  ' + (cam ? (s.label || '…') : '');
     r.textContent = cam ? (s.dev || '') : '';
     dot.className = 'dot ' + ({playing: 'ok', connecting: 'warn', retrying: 'warn', failed: 'bad'}[s.state] || '');
-    v.textContent = !cam ? t('live.drop') : s.state === 'playing' ? '' : s.state === 'failed' ? (s.msg || '') : s.state === 'retrying' ? (s.msg || t('live.retry')) : t('live.connecting');
+    v.textContent = !cam ? t('live.drop') : s.state === 'playing' ? '' : (s.state === 'failed' || s.state === 'limited') ? (s.msg || '') : s.state === 'retrying' ? (s.msg || t('live.retry')) : t('live.connecting');
     v.style.color = s.state === 'failed' ? 'var(--bad)' : s.state === 'retrying' ? 'var(--warn)' : '';
   });
 }
@@ -1500,6 +1511,16 @@ async function perfTick() {
   if (p.cpuSystem > 85) tip(t('pf.tipCpu'));
   if (!sg.children.length) sg.append(el('div', 'sec', t('pf.tipNone')));
 }
+
+function lpPaint(p) {
+  $('#lpMode').value = p.mode;
+  const st = $('#lpState'); st.textContent = '';
+  const b = el('b', null, t(p.on ? 'lp.isOn' : 'lp.isOff')); b.style.color = p.on ? 'var(--warn)' : '';
+  st.append(b, ' — ' + t('lp.r.' + p.reason) + ' · ' + t('lp.machine', p.cpus, (p.ramMB / 1024).toFixed(1)));
+  $('[data-i="lp.hint"]').textContent = t('lp.hint', p.cap);
+}
+async function lpLoad() { try { lpPaint(await api('perf.lowpower', {})); } catch (e) {} }
+$('#lpMode').onchange = async () => { try { lpPaint(await api('perf.lowpower', {Mode: $('#lpMode').value})); toast(t('users.saved')); } catch (e) { fail(e); } };
 
 $('#sRefresh').onclick = storLoad;
 
