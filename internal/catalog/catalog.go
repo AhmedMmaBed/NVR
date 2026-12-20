@@ -56,6 +56,10 @@ func (c Camera) Channel() provider.Channel {
 }
 
 type Service struct {
+	// Conn routes connections through the Smart Connection Manager; nil
+	// = the device's own address (tests, classic UI).
+	Conn *Connector
+
 	db    *sql.DB
 	creds credentials.Store
 }
@@ -143,8 +147,11 @@ func (s *Service) Device(id string) (Device, error) {
 	return scanDevice(s.db.QueryRow(`SELECT `+devCols+` FROM devices WHERE id=?`, id))
 }
 
-// Config resolves the connector config including the secret.
-func (s *Service) Config(d Device) (provider.DeviceConfig, error) {
+// Config resolves the connector config including the secret, routed by
+// the connection manager when attached (operation-neutral).
+func (s *Service) Config(d Device) (provider.DeviceConfig, error) { return s.ConfigFor(d, "") }
+
+func (s *Service) baseConfig(d Device) (provider.DeviceConfig, error) {
 	_, pw, err := s.creds.Get(d.SecretRef)
 	if err != nil {
 		return provider.DeviceConfig{}, err

@@ -19,6 +19,7 @@ import (
 	"github.com/ammarnabileg/nvr/internal/media"
 	"github.com/ammarnabileg/nvr/internal/playback"
 	"github.com/ammarnabileg/nvr/internal/provider"
+	"github.com/ammarnabileg/nvr/internal/scm"
 )
 
 type rect struct {
@@ -35,6 +36,9 @@ func (a *App) handle(method string, raw json.RawMessage) (any, error) {
 		return context.WithTimeout(context.Background(), d)
 	}
 
+	if strings.HasPrefix(method, "scm.") {
+		return a.scmCall(method, raw)
+	}
 	switch method {
 	case "init":
 		me := ""
@@ -87,8 +91,14 @@ func (a *App) handle(method string, raw json.RawMessage) (any, error) {
 		if endpointChanged { // a different endpoint has a different certificate
 			_ = a.Cat.SetTLSPin(d.ID, "")
 		}
+		if a.Cat.Conn != nil {
+			a.Cat.Conn.ResetDevice(d.ID)
+		}
 		return d.ID, nil
 	case "resetPin":
+		if a.Cat.Conn != nil {
+			a.Cat.Conn.ResetDevice(str("id"))
+		}
 		return nil, a.Cat.SetTLSPin(str("id"), "")
 	case "deleteDevice":
 		return nil, a.Cat.DeleteDevice(str("id"))
@@ -566,6 +576,11 @@ func (ls *liveState) onStatus(s live.TileStatus) {
 		t.Msg = tr("جارٍ الاتصال…", "Connecting…")
 	case live.Retrying:
 		t.Msg = fmt.Sprintf(tr("انقطع البث — إعادة المحاولة (%d)", "Stream lost — retrying (%d)"), s.Attempt)
+		if ls.a.Cat.Conn != nil && s.CameraID != "" {
+			if c, err := ls.a.Cat.Camera(s.CameraID); err == nil {
+				go ls.a.Cat.Conn.ReportFailure(c.DeviceID, scm.OpLive, s.Err)
+			}
+		}
 	case live.Failed:
 		t.Msg = describe(s.Err)
 	}
@@ -800,10 +815,10 @@ func (a *App) pbOpen(ids []string, date, clock string, sub bool) (any, error) {
 		cams = append(cams, c)
 		specs = append(specs, playback.LaneSpec{CameraID: id, Player: p})
 	}
-	resolve := a.Resolve
+	resolve := func(id string) (live.Target, error) { return a.ResolveFor(id, scm.OpPlayback) }
 	if sub {
 		resolve = func(id string) (live.Target, error) {
-			t, err := a.Resolve(id)
+			t, err := a.ResolveFor(id, scm.OpPlayback)
 			if err == nil {
 				refs := make(map[string]string, len(t.Channel.Refs)+1)
 				for k, v := range t.Channel.Refs {
@@ -815,7 +830,14 @@ func (a *App) pbOpen(ids []string, date, clock string, sub bool) (any, error) {
 			return t, err
 		}
 	}
-	pb := playback.New(resolve, a.Diag, playback.Options{Logf: logf})
+	pb := playback.New(resolve, a.Diag, playback.Options{Logf: logf, OnDrop: func(camID string, err error) {
+		if a.Cat.Conn == nil {
+			return
+		}
+		if c, e := a.Cat.Camera(camID); e == nil {
+			a.Cat.Conn.ReportFailure(c.DeviceID, scm.OpPlayback, err)
+		}
+	}})
 	a.mu.Lock()
 	a.pb, a.pbCams = pb, cams
 	a.mu.Unlock()

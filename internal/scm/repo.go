@@ -66,7 +66,7 @@ func scanProfile(r interface{ Scan(...any) error }) (Profile, error) {
 // Profiles of one device, in stored priority order. Vendor is filled from
 // the device row.
 func (r Repo) Profiles(deviceID string) ([]Profile, error) {
-	rows, err := r.DB.Query(`SELECT `+cols+` FROM connection_profiles WHERE device_id=? ORDER BY priority, rowid`, deviceID)
+	rows, err := r.DB.Query(`SELECT `+cols+` FROM connection_profiles WHERE device_id=? ORDER BY CASE priority WHEN 0 THEN 1000 ELSE priority END, rowid`, deviceID)
 	if err != nil {
 		return nil, err
 	}
@@ -120,10 +120,21 @@ func (r Repo) Save(p *Profile) error {
 	return err
 }
 
-// Delete removes a profile.
+// Delete removes a profile. A device policy pinned to it falls back to
+// automatic, so the device is never left without a route.
 func (r Repo) Delete(id string) error {
-	_, err := r.DB.Exec(`DELETE FROM connection_profiles WHERE id=?`, id)
-	return err
+	var dev string
+	r.DB.QueryRow(`SELECT device_id FROM connection_profiles WHERE id=?`, id).Scan(&dev)
+	if _, err := r.DB.Exec(`DELETE FROM connection_profiles WHERE id=?`, id); err != nil {
+		return err
+	}
+	if dev != "" {
+		if c, err := r.DevicePolicyConfig(dev); err == nil && c.Pinned == id {
+			c.Mode, c.Pinned = "", ""
+			return r.SetDevicePolicy(dev, c)
+		}
+	}
+	return nil
 }
 
 // RecordResult persists the measured state of a profile.
@@ -190,4 +201,31 @@ func (r Repo) SyncDevice(deviceID string) error {
 		WHERE device_id=? AND origin=? AND (host<>? OR http_port<>? OR rtsp_port<>? OR https<>? OR serial<>?)`,
 		string(TypeForHost(host)), host, hp, rp, https, serial, deviceID, OriginDevice, host, hp, rp, https, serial)
 	return err
+}
+
+// Profile loads one profile by ID.
+func (r Repo) Profile(id string) (Profile, error) {
+	p, err := scanProfile(r.DB.QueryRow(`SELECT `+cols+` FROM connection_profiles WHERE id=?`, id))
+	if err != nil {
+		return p, err
+	}
+	r.DB.QueryRow(`SELECT vendor FROM devices WHERE id=?`, p.DeviceID).Scan(&p.Vendor)
+	return p, nil
+}
+
+// Origins reports which of a device's profiles follow the device row.
+func (r Repo) Origins(deviceID string) map[string]bool {
+	out := map[string]bool{}
+	rows, err := r.DB.Query(`SELECT id FROM connection_profiles WHERE device_id=? AND origin=?`, deviceID, OriginDevice)
+	if err != nil {
+		return out
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id string
+		if rows.Scan(&id) == nil {
+			out[id] = true
+		}
+	}
+	return out
 }

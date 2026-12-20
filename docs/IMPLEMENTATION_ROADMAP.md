@@ -16,13 +16,16 @@ working; database migrations only add.
   (`internal/scm`, unit tests, simulated)
 - ✅ `connection_profiles` table (migration v7) + automatic profile for
   every existing device, kept in step with device edits (tests)
-- ⬜ Live/playback/export/sync/health go through `Manager.Do`
-- ⬜ Policy storage (global + per device) and connection modes in settings
-- ⬜ Desktop "Connections" screen: profiles per device, test, priority,
-  manual override, rejection reasons, history
+- ✅ Live/playback/export/sync/health/events go through the connection
+  manager (`catalog.Connector`; tests with a fake probe)
+- ✅ Policy storage (global + per device) and connection modes (tests)
+- ✅ Desktop "Connections" dialog and global policy (checked in a browser
+  with mock data; not yet on Windows)
+- ⬜ Connection history and background health probing
 - ⬜ Capability model per operation and per connection (extend
   `provider.Capabilities` to the spec's list with 6 statuses)
-- ⬜ Playback failover preserving camera + timestamp
+- ✅ Playback failover re-resolves the route and keeps camera + timestamp
+  (code path; needs a real NVR to verify)
 - ⬜ Regression on real NVRs (needs site access)
 
 ## Phase 2 — Flutter mobile MVP ⬜ (⛔ partially)

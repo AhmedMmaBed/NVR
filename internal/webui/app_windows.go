@@ -33,6 +33,7 @@ import (
 	"github.com/ammarnabileg/nvr/internal/media"
 	"github.com/ammarnabileg/nvr/internal/playback"
 	"github.com/ammarnabileg/nvr/internal/provider"
+	"github.com/ammarnabileg/nvr/internal/scm"
 )
 
 //go:embed index.html
@@ -78,7 +79,13 @@ func RuntimeAvailable() error {
 	return nil
 }
 
+// Resolve finds the target for live view; ResolveFor names the operation
+// so the connection manager can pick a route that supports it.
 func (a *App) Resolve(cameraID string) (live.Target, error) {
+	return a.ResolveFor(cameraID, scm.OpLive)
+}
+
+func (a *App) ResolveFor(cameraID string, op scm.Op) (live.Target, error) {
 	c, err := a.Cat.Camera(cameraID)
 	if err != nil {
 		return live.Target{}, err
@@ -91,8 +98,11 @@ func (a *App) Resolve(cameraID string) (live.Target, error) {
 	if err != nil {
 		return live.Target{}, err
 	}
-	cfg, err := a.Cat.Config(d)
+	cfg, err := a.Cat.ConfigFor(d, op)
 	if err != nil {
+		if provider.KindOf(err) != provider.KindUnknown {
+			return live.Target{}, err
+		}
 		return live.Target{}, provider.Errorf(provider.KindAuth, err, "credential for %s", d.Name)
 	}
 	return live.Target{DeviceID: d.ID, Provider: p, Config: cfg, Channel: c.Channel()}, nil

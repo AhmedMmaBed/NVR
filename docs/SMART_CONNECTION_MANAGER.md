@@ -70,10 +70,46 @@ ports, HTTPS), typed LAN / IP / domain from the address. That profile
 follows later edits of the device; operator-added profiles are never
 touched. Older builds ignore the table.
 
-## Not done yet (next steps of phase 1)
+## Wiring in the desktop app (phase 1, step 2)
 
-- Live, playback, export, sync and health still use the device row
-  directly; they must call `Manager.Do` with the profile's endpoint.
-- Policy storage (global + device) and the desktop "Connections" UI.
-- Persisting `Health` results to the profile row (`Repo.RecordResult`).
-- Playback failover that keeps camera + timestamp.
+- `catalog.Service.Conn` (`internal/catalog/connect.go`) routes every
+  `Config` / `ConfigFor(device, op)` call: live (`OpLive`), playback
+  (`OpPlayback`), export (`OpExport`), and the operation-neutral calls of
+  sync, health, events and management. One profile → used as is, no
+  probe (identical to the old behaviour). Several → the first that
+  answers a TCP probe in policy order; the choice is cached 10 s.
+- When every profile is backing off, the best policy-allowed one is still
+  handed to the connector so it reports the real error; when the policy
+  allows none, the request fails with "no usable connection" and the
+  reasons.
+- A dropped live stream (tile "retrying") or playback stream reports the
+  failure: the route backs off and the next attempt re-plans. Playback
+  re-resolves the camera and reopens at the current cursor, so the camera
+  and timestamp are kept.
+- Saving a device (password/address) or re-trusting its certificate
+  unblocks its profiles.
+- Policies are stored in `settings` (`scm.policy` global,
+  `scm.policy.device.<id>`), merged default ← global ← device.
+
+## Desktop UI
+
+- Devices → device → **Connections**: policy (mode, chosen method,
+  encryption), methods in the order they will be tried with latency, last
+  success, state or rejection reason, Test / Edit / Delete, add method.
+  The device's own address is shown first and is edited with the device.
+- Devices → **Connection policy**: global mode, encryption, relay
+  permission.
+- API: `scm.transports, scm.device, scm.overview, scm.save, scm.delete,
+  scm.test, scm.policy` — all need the `devices` permission; saves,
+  deletes and policy changes are audited.
+
+## Not done yet
+
+- Health is measured when a route is chosen and when a stream drops; there
+  is no background probing of idle profiles yet.
+- Live sessions are re-planned when they drop, not moved proactively
+  (`ShouldSwitch` is ready but not driven by a monitor).
+- Per-profile credentials (all profiles use the device's password).
+- Capability model per operation and connection (spec §8).
+- Connection history (only last success/failure is kept).
+- Verification on real NVRs over VPN / public IP / DDNS.

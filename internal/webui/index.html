@@ -390,6 +390,7 @@ td,.clock,.bigtime,.kpi b,.hcard b{font-variant-numeric:tabular-nums}
     <button id="bDups" data-i="dup.btn"></button>
     <button id="bModels" data-i="mdl.btn"></button>
     <button id="bInventory" data-i="inv.btn"></button>
+    <button id="bConnPol" data-i="cn.global"></button>
     <button id="bScan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span data-i="scan.btn"></span></button>
     <div class="sec" data-i="dev.list"></div>
     <div class="list grow" id="dlist"></div>
@@ -536,6 +537,24 @@ const I18N = {
     'pf.gpuNa': 'لا يُقاس دون أدوات المصنّع', 'pf.ram': 'الذاكرة', 'pf.net': 'الوارد من الأجهزة', 'pf.streams': 'البث النشط', 'pf.hw': 'فك ترميز بالكرت', 'pf.drops': 'إطارات مفقودة',
     'pf.cpuChart': 'استهلاك المعالج', 'pf.netChart': 'الوارد من أجهزة التسجيل (Mbps)', 'pf.perStream': 'أداء كل بث', 'pf.res': 'الدقة', 'pf.type': 'النوع', 'pf.decoder': 'فك الترميز',
     'pf.bitrate': 'المعدل', 'pf.buffer': 'المخزن', 'pf.dropsCol': 'فك/عرض/انتظار', 'pf.q.sub': 'Sub', 'pf.q.main': 'Main', 'pf.q.playback': 'مراجعة', 'pf.noStreams': 'لا يوجد بث مفتوح الآن',
+    'rj.disabled': 'متوقفة', 'rj.not available in this version': 'غير متاحة في النسخة دي', 'rj.manual mode uses another profile': 'الوضع اليدوي على طريقة تانية',
+    'rj.local only': 'الوضع: محلي فقط', 'rj.remote only': 'الوضع: عن بُعد فقط', 'rj.manufacturer P2P only': 'الوضع: P2P الشركة فقط', 'rj.VPN only': 'الوضع: VPN فقط',
+    'rj.relay not allowed': 'الـRelay مش مسموح', 'rj.unencrypted over the internet': 'غير مشفّرة على الإنترنت', 'rj.certificate changed: re-trust the device': 'شهادة الجهاز اتغيرت: اعمل «ثقة من جديد»',
+    'rj.credentials rejected: update the password': 'كلمة المرور اترفضت: عدّلها', 'rj.circuit open after repeated failures': 'متوقفة مؤقتًا بعد فشل متكرر', 'rj.waiting before retry': 'مستنية قبل المحاولة الجاية',
+    'rj.cannot do live': 'لا تدعم اللايف', 'rj.cannot do playback': 'لا تدعم المراجعة', 'rj.cannot do export': 'لا تدعم التصدير',
+    'cn.btn': 'الاتصالات', 'cn.title': 'طرق الاتصال — {0}', 'cn.global': 'سياسة الاتصال العامة', 'cn.globalTitle': 'سياسة الاتصال العامة (كل الأجهزة)',
+    'cn.mode': 'وضع الاتصال', 'cn.m.inherit': 'زي السياسة العامة', 'cn.m.auto': 'تلقائي', 'cn.m.preferred': 'مفضّل ثم تلقائي', 'cn.m.manual': 'يدوي (طريقة واحدة)',
+    'cn.m.local_only': 'محلي فقط', 'cn.m.remote_only': 'عن بُعد فقط', 'cn.m.vpn_only': 'VPN فقط', 'cn.m.p2p_only': 'P2P الشركة فقط', 'cn.m.relay_disabled': 'بدون Relay',
+    'cn.pinned': 'الطريقة المختارة', 'cn.enc': 'التشفير خارج الشبكة', 'cn.enc.inherit': 'زي السياسة العامة', 'cn.enc.yes': 'مطلوب (HTTPS أو VPN)', 'cn.enc.no': 'مش مطلوب',
+    'cn.relay': 'السماح بالـRelay (لما يتوفر)', 'cn.savePol': 'حفظ السياسة', 'cn.polSaved': 'اتحفظت السياسة',
+    'cn.order': '#', 'cn.type': 'الطريقة', 'cn.addr': 'العنوان', 'cn.lat': 'زمن الاستجابة', 'cn.last': 'آخر نجاح', 'cn.state': 'الحالة',
+    'cn.add': '+ طريقة اتصال', 'cn.edit': 'تعديل', 'cn.test': 'تجربة', 'cn.del': 'حذف', 'cn.delQ': 'حذف طريقة الاتصال دي؟',
+    'cn.origin': 'عنوان الجهاز', 'cn.active': 'المستخدمة الآن', 'cn.ready': 'جاهزة', 'cn.testOk': 'اتصلت في {0} مللي ثانية', 'cn.testFail': 'فشل الاتصال: {0}',
+    't.LOCAL_LAN': 'شبكة محلية', 't.VPN': 'VPN', 't.DIRECT_IP': 'IP مباشر', 't.DOMAIN_DDNS': 'دومين / DDNS', 't.MANUFACTURER_P2P': 'P2P الشركة المصنّعة',
+    't.ONZ_GATEWAY': 'Onz Gateway', 't.ONZ_P2P_DIRECT': 'Onz P2P', 't.ONZ_RELAY': 'Onz Relay', 'cn.pending': '(غير متاحة بعد)',
+    'cn.prio': 'الأولوية (1 = الأول، فاضي = حسب النوع)', 'cn.timeout': 'مهلة الاتصال (مللي ثانية، فاضي = 6000)', 'cn.enabled': 'مفعّلة', 'cn.noPb': 'لا تدعم المراجعة', 'cn.noEx': 'لا تدعم التصدير',
+    'cn.hint': 'البرنامج بيجرّب الطرق بالترتيب ده وبيستخدم أول واحدة شغالة. كلمة المرور هي نفس كلمة مرور الجهاز. الطرق اللي لسه مش متاحة بتتحفظ بس مش بتتستخدم.',
+    'cn.globalHint': 'بتتطبق على كل الأجهزة، إلا لو الجهاز ليه سياسة خاصة بيه.',
     'ng.monitor': 'المراقبة', 'ng.manage': 'الإدارة', 'ng.system': 'النظام', 'pnl.toggle': 'إظهار / إخفاء اللوحة', 'nav.collapse': 'تصغير القائمة / توسيعها',
     'lp.title': 'وضع الأجهزة الضعيفة', 'lp.mode': 'الوضع', 'lp.auto': 'تلقائي', 'lp.on': 'تشغيل دايمًا', 'lp.off': 'إيقاف',
     'lp.hint': 'لما يشتغل: أقصى {0} كاميرا بتتعرض في نفس الوقت، وفك الترميز بالمعالج بيستخدم طرق أسرع (جودة أقل شوية)، والفيديو بيقف لما تصغّر البرنامج. التسجيلات والتصدير مش بيتأثروا.',
@@ -685,6 +704,24 @@ const I18N = {
     'pf.gpuNa': 'not measurable without vendor tools', 'pf.ram': 'Memory', 'pf.net': 'Incoming from devices', 'pf.streams': 'Active streams', 'pf.hw': 'Hardware decode', 'pf.drops': 'Dropped frames',
     'pf.cpuChart': 'CPU usage', 'pf.netChart': 'Incoming from recorders (Mbps)', 'pf.perStream': 'Per-stream performance', 'pf.res': 'Resolution', 'pf.type': 'Type', 'pf.decoder': 'Decoder',
     'pf.bitrate': 'Bitrate', 'pf.buffer': 'Buffer', 'pf.dropsCol': 'decode/display/wait', 'pf.q.sub': 'Sub', 'pf.q.main': 'Main', 'pf.q.playback': 'Playback', 'pf.noStreams': 'No stream open now',
+    'rj.disabled': 'Disabled', 'rj.not available in this version': 'Not available in this version', 'rj.manual mode uses another profile': 'Manual mode uses another method',
+    'rj.local only': 'Mode: local only', 'rj.remote only': 'Mode: remote only', 'rj.manufacturer P2P only': 'Mode: manufacturer P2P only', 'rj.VPN only': 'Mode: VPN only',
+    'rj.relay not allowed': 'Relay not allowed', 'rj.unencrypted over the internet': 'Unencrypted over the internet', 'rj.certificate changed: re-trust the device': 'Certificate changed: re-trust the device',
+    'rj.credentials rejected: update the password': 'Password rejected: update it', 'rj.circuit open after repeated failures': 'Paused after repeated failures', 'rj.waiting before retry': 'Waiting before next retry',
+    'rj.cannot do live': 'Cannot do live view', 'rj.cannot do playback': 'Cannot play back', 'rj.cannot do export': 'Cannot export',
+    'cn.btn': 'Connections', 'cn.title': 'Connections — {0}', 'cn.global': 'Connection policy', 'cn.globalTitle': 'Connection policy (all devices)',
+    'cn.mode': 'Connection mode', 'cn.m.inherit': 'Same as global policy', 'cn.m.auto': 'Automatic', 'cn.m.preferred': 'Preferred, then automatic', 'cn.m.manual': 'Manual (one method)',
+    'cn.m.local_only': 'Local only', 'cn.m.remote_only': 'Remote only', 'cn.m.vpn_only': 'VPN only', 'cn.m.p2p_only': 'Manufacturer P2P only', 'cn.m.relay_disabled': 'Relay disabled',
+    'cn.pinned': 'Chosen method', 'cn.enc': 'Encryption off the LAN', 'cn.enc.inherit': 'Same as global policy', 'cn.enc.yes': 'Required (HTTPS or VPN)', 'cn.enc.no': 'Not required',
+    'cn.relay': 'Allow relay (when available)', 'cn.savePol': 'Save policy', 'cn.polSaved': 'Policy saved',
+    'cn.order': '#', 'cn.type': 'Method', 'cn.addr': 'Address', 'cn.lat': 'Latency', 'cn.last': 'Last success', 'cn.state': 'State',
+    'cn.add': '+ Connection method', 'cn.edit': 'Edit', 'cn.test': 'Test', 'cn.del': 'Delete', 'cn.delQ': 'Delete this connection method?',
+    'cn.origin': 'Device address', 'cn.active': 'In use', 'cn.ready': 'Ready', 'cn.testOk': 'Connected in {0} ms', 'cn.testFail': 'Connection failed: {0}',
+    't.LOCAL_LAN': 'Local network', 't.VPN': 'VPN', 't.DIRECT_IP': 'Direct IP', 't.DOMAIN_DDNS': 'Domain / DDNS', 't.MANUFACTURER_P2P': 'Manufacturer P2P',
+    't.ONZ_GATEWAY': 'Onz Gateway', 't.ONZ_P2P_DIRECT': 'Onz P2P', 't.ONZ_RELAY': 'Onz Relay', 'cn.pending': '(not available yet)',
+    'cn.prio': 'Priority (1 = first, empty = by type)', 'cn.timeout': 'Connect timeout (ms, empty = 6000)', 'cn.enabled': 'Enabled', 'cn.noPb': 'Cannot play back', 'cn.noEx': 'Cannot export',
+    'cn.hint': 'Methods are tried in this order and the first that answers is used. The password is the device password. Methods not available yet are stored but never used.',
+    'cn.globalHint': 'Applies to every device unless the device has its own policy.',
     'ng.monitor': 'Monitoring', 'ng.manage': 'Management', 'ng.system': 'System', 'pnl.toggle': 'Show / hide panel', 'nav.collapse': 'Collapse / expand menu',
     'lp.title': 'Weak-machine mode', 'lp.mode': 'Mode', 'lp.auto': 'Automatic', 'lp.on': 'Always on', 'lp.off': 'Off',
     'lp.hint': 'When on: at most {0} cameras play at the same time, CPU decoding uses faster methods (slightly lower quality), and video stops while the app is minimized. Recordings and exports are not affected.',
@@ -798,13 +835,15 @@ const hms = d => pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.get
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 
 // ---------- modal (videos are native windows: hide them while open) ----------
-function modal(title, body, buttons) {
+let modalDepth = 0; // nested dialogs: videos come back only when the last one closes
+function modal(title, body, buttons, width) {
   return new Promise(resolve => {
-    if (session.user) api('video.hidden', {Hidden: true}).catch(() => {});
+    if (modalDepth++ === 0 && session.user) api('video.hidden', {Hidden: true}).catch(() => {});
     const bg = el('div', 'modalbg'), m = el('div', 'modal');
+    if (width) m.style.width = width + 'px';
     m.appendChild(el('h3', null, title)); m.appendChild(body);
     const row = el('div', 'row');
-    const close = v => { bg.remove(); if (session.user) api('video.hidden', {Hidden: false}).catch(() => {}); resolve(v); };
+    const close = v => { bg.remove(); if (--modalDepth === 0 && session.user) api('video.hidden', {Hidden: false}).catch(() => {}); resolve(v); };
     for (const [label, val, primary] of buttons) { const b = el('button', primary ? 'primary' : '', label); b.onclick = () => close(typeof val === 'function' ? val() : val); row.appendChild(b); }
     m.appendChild(row); bg.appendChild(m); document.body.appendChild(bg);
     const f = m.querySelector('input'); if (f) f.focus();
@@ -1322,6 +1361,7 @@ function devHead() {
     mk(t('dev.test'), async () => { const r = await api('testDevice', {id: d.id}); toast(t('dev.testOk', r.model, r.firmware, r.offset) + (r.pinned ? t('dev.pinDone') : '')); devLoad(); }),
     mk(t('dev.sync'), async () => { const r = await api('syncDevice', {id: d.id}); toast(t('dev.syncOk', r.Added, r.Updated, r.MarkedUnavailable)); devLoad(); }, true),
     mk(t('dev.edit'), () => devForm(d)),
+    mk(t('cn.btn'), () => connCenter(d)),
     ...(d.https && d.tlsPin ? [mk(t('dev.retrust'), async () => { const ok = await modal(t('dev.retrustQ'), el('div', 'sec', t('dev.retrustText')), [[t('dev.retrust'), true, true], [t('cancel'), false]]); if (ok) { await api('resetPin', {id: d.id}); devLoad(); } })] : []),
     mk(t('dev.delete'), async () => { const ok = await modal(t('dev.delQ', d.name), el('div', 'sec', t('dev.delText')), [[t('delete'), true, true], [t('cancel'), false]]); if (ok) { await api('deleteDevice', {id: d.id}); dv.sel = null; devLoad(); } }));
 }
@@ -1693,6 +1733,99 @@ document.addEventListener('keydown', e => {
 document.querySelectorAll('[data-t]').forEach(b => b.title = t(b.dataset.t));
 // ---------- CAMERA MODELS (mark PTZ models) ----------
 // ---------- NETWORK SCAN (SADP + ONVIF) ----------
+// ---------- connection center (Smart Connection Manager) ----------
+const CN_MODES_DEV = ['', 'auto', 'preferred', 'manual', 'local_only', 'remote_only', 'vpn_only', 'relay_disabled'];
+const CN_MODES_GLOBAL = ['auto', 'local_only', 'remote_only', 'vpn_only', 'relay_disabled'];
+const triSel = v => v === true ? 'yes' : v === false ? 'no' : '';
+const triVal = v => v === 'yes' ? true : v === 'no' ? false : null;
+async function connCenter(d) {
+  const body = col();
+  const draw = async () => {
+    let v; try { v = await api('scm.device', {ID: d.id}); } catch (e) { return fail(e); }
+    body.textContent = '';
+    body.append(el('div', 'sec', t('cn.hint')));
+    // policy
+    const pol = v.policy || {};
+    const mode = field(t('cn.mode'), 'mode', 'select', pol.mode || '', CN_MODES_DEV.map(m => [m, t('cn.m.' + (m || 'inherit'))]));
+    const pin = field(t('cn.pinned'), 'pinned', 'select', pol.pinned || '', [['', '—'], ...v.profiles.map(p => [p.id, t('t.' + p.type) + ' · ' + (p.host || '')])]);
+    const enc = field(t('cn.enc'), 'enc', 'select', triSel(pol.requireEncryption), [['', t('cn.enc.inherit')], ['yes', t('cn.enc.yes')], ['no', t('cn.enc.no')]]);
+    const showPin = () => { pin.style.display = /manual|preferred/.test(mode.querySelector('select').value) ? '' : 'none'; };
+    mode.querySelector('select').onchange = showPin; showPin();
+    const sp = el('button', '', t('cn.savePol'));
+    sp.onclick = async () => {
+      const m = mode.querySelector('select').value, pi = pin.querySelector('select').value, e = triVal(enc.querySelector('select').value);
+      const P = {mode: m || undefined, pinned: /manual|preferred/.test(m) ? pi : undefined};
+      if (e !== null) P.requireEncryption = e;
+      try { await api('scm.policy', {DeviceID: d.id, Policy: P}); toast(t('cn.polSaved')); draw(); } catch (er) { fail(er); }
+    };
+    const pr = el('div', 'row'); pr.style.alignItems = 'flex-end'; pr.style.gap = '10px';
+    [mode, pin, enc].forEach(f => { f.style.flex = '1'; pr.append(f); }); pr.append(sp);
+    body.append(pr);
+    // profiles table
+    const tb = el('table'); const hr = el('tr');
+    for (const h of ['cn.order', 'cn.type', 'cn.addr', 'cn.lat', 'cn.last', 'cn.state', '']) hr.append(el('th', null, h ? t(h) : ''));
+    const th = el('thead'); th.append(hr); tb.append(th); const bd = el('tbody'); tb.append(bd);
+    for (const p of v.profiles) {
+      const tr = el('tr');
+      const ty = el('td', null, t('t.' + p.type)); if (p.origin) ty.append(el('small', 'sec', ' · ' + t('cn.origin')));
+      const addr = p.host ? p.host + (p.httpPort ? ':' + p.httpPort : '') + (p.https ? ' · HTTPS' : '') : '—';
+      const a = el('td', null, addr); a.dir = 'ltr'; a.style.textAlign = 'start';
+      const lat = el('td', null, p.latencyMs ? p.latencyMs + ' ms' : '—'); lat.dir = 'ltr';
+      const lo = p.lastOk && !p.lastOk.startsWith('0001') ? new Date(p.lastOk) : null; const last = el('td', null, lo ? ymd(lo) + ' ' + hms(lo).slice(0, 5) : '—'); last.dir = 'ltr'; last.style.whiteSpace = 'nowrap';
+      let st;
+      if (p.rejected) { st = el('td', null, t('rj.' + p.rejected) === 'rj.' + p.rejected ? p.rejected : t('rj.' + p.rejected)); st.style.color = p.transport.availability === 'pending' ? 'var(--dim)' : 'var(--warn)'; }
+      else { st = el('td', null, v.active === p.id ? t('cn.active') : t('cn.ready')); st.style.color = 'var(--ok)'; }
+      if (p.lastFailure && !p.rejected) { st.title = p.lastFailure; }
+      const acts = el('td'); acts.style.whiteSpace = 'nowrap';
+      const mk = (l, f) => { const b = el('button', 'mini', l); b.onclick = async () => { b.disabled = true; try { await f(); } catch (e) { fail(e); } b.disabled = false; }; return b; };
+      if (p.transport.availability !== 'pending') acts.append(mk(t('cn.test'), async () => { const r = await api('scm.test', {ID: p.id}); toast(r.ok ? t('cn.testOk', r.latencyMs) : t('cn.testFail', r.error), !r.ok); draw(); }));
+      if (!p.origin) {
+        acts.append(mk(t('cn.edit'), () => connForm(d, p, draw)));
+        acts.append(mk(t('cn.del'), async () => { if (await modal(t('cn.delQ'), el('div', 'sec', t('t.' + p.type) + ' · ' + addr), [[t('delete'), true, true], [t('cancel'), false]])) { await api('scm.delete', {ID: p.id}); draw(); } }));
+      }
+      tr.append(el('td', null, p.rank ? String(p.rank) : '—'), ty, a, lat, last, st, acts); bd.append(tr);
+    }
+    body.append(tb);
+    const add = el('button', '', t('cn.add')); add.onclick = () => connForm(d, null, draw);
+    body.append(el('div', 'row', null)); body.lastChild.append(add);
+  };
+  await draw();
+  await modal(t('cn.title', d.name), body, [[t('ok'), null, true]], 880);
+}
+async function connForm(d, p, done) {
+  let tr; try { tr = await api('scm.transports'); } catch (e) { return fail(e); }
+  p = p || {deviceId: d.id, type: 'VPN', host: '', httpPort: d.httpPort || 80, rtspPort: d.rtspPort || 554, https: false, enabled: true, priority: 0, timeout: 0, unsupported: []};
+  const f = col();
+  const ty = field(t('cn.type'), 'type', 'select', p.type, tr.map(x => [x.type, t('t.' + x.type) + (x.availability === 'pending' ? ' ' + t('cn.pending') : '')]));
+  f.append(ty, field(t('cn.addr'), 'host', 'text', p.host),
+    two(field(t('dev.fHttp'), 'httpPort', 'number', p.httpPort), field(t('dev.fRtsp'), 'rtspPort', 'number', p.rtspPort)),
+    field('HTTPS', 'https', 'checkbox', p.https),
+    two(field(t('cn.prio'), 'priority', 'number', p.priority || ''), field(t('cn.timeout'), 'timeoutMs', 'number', p.timeout ? Math.round(p.timeout / 1e6) : '')),
+    field(t('cn.enabled'), 'enabled', 'checkbox', p.enabled),
+    field(t('cn.noPb'), 'noPb', 'checkbox', (p.unsupported || []).includes('playback')),
+    field(t('cn.noEx'), 'noEx', 'checkbox', (p.unsupported || []).includes('export')));
+  const ok = await modal(p.id ? t('cn.edit') : t('cn.add'), f, [[t('save'), true, true], [t('cancel'), false]]);
+  if (ok) {
+    const o = collect(f, {});
+    const P = {id: p.id || '', deviceId: d.id, type: o.type, host: o.host, httpPort: o.httpPort || 0, rtspPort: o.rtspPort || 0, https: o.https,
+      priority: o.priority || 0, enabled: o.enabled, unsupported: [...(o.noPb ? ['playback'] : []), ...(o.noEx ? ['export'] : [])], TimeoutMs: o.timeoutMs || 0};
+    try { await api('scm.save', P); } catch (e) { fail(e); }
+  }
+  done();
+}
+$('#bConnPol').onclick = async () => {
+  let g; try { g = await api('scm.policy', {DeviceID: ''}); } catch (e) { return fail(e); }
+  g = g || {};
+  const f = col(); f.append(el('div', 'sec', t('cn.globalHint')));
+  const mode = field(t('cn.mode'), 'mode', 'select', g.mode || 'auto', CN_MODES_GLOBAL.map(m => [m, t('cn.m.' + m)]));
+  const enc = field(t('cn.enc'), 'enc', 'select', g.requireEncryption ? 'yes' : 'no', [['no', t('cn.enc.no')], ['yes', t('cn.enc.yes')]]);
+  const rel = field(t('cn.relay'), 'relay', 'checkbox', !!g.allowRelay);
+  f.append(mode, enc, rel);
+  const ok = await modal(t('cn.globalTitle'), f, [[t('save'), true, true], [t('cancel'), false]]);
+  if (!ok) return;
+  const o = collect(f, {});
+  try { await api('scm.policy', {DeviceID: '', Policy: {mode: o.mode, requireEncryption: o.enc === 'yes', allowRelay: !!o.relay}}); toast(t('cn.polSaved')); } catch (e) { fail(e); }
+};
 $('#bScan').onclick = async function scanNet() {
   const btn = $('#bScan');
   let saved = ''; try { saved = await api('net.ranges') || ''; } catch (e) { return fail(e); }

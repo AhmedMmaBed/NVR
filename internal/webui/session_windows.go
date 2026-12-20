@@ -57,6 +57,8 @@ var methodPerm = map[string]auth.Perm{
 	"pb.open": auth.PermPlayback, "pb.rects": auth.PermPlayback, "pb.state": auth.PermPlayback,
 	"pb.seek": auth.PermPlayback, "pb.play": auth.PermPlayback, "pb.pause": auth.PermPlayback, "pb.leave": auth.PermPlayback,
 	"devices": auth.PermDevices, "saveDevice": auth.PermDevices, "deleteDevice": auth.PermDevices,
+	"scm.transports": auth.PermDevices, "scm.device": auth.PermDevices, "scm.overview": auth.PermDevices,
+	"scm.save": auth.PermDevices, "scm.delete": auth.PermDevices, "scm.test": auth.PermDevices, "scm.policy": auth.PermDevices,
 	"testDevice": auth.PermDevices, "syncDevice": auth.PermDevices, "resetPin": auth.PermDevices,
 	"diag": auth.PermDiag, "exportDiag": auth.PermDiag,
 	"recStatus": auth.PermDevices, "recDiag": auth.PermDevices, "duplicates": auth.PermDevices, "models": auth.PermDevices, "inventory.export": auth.PermDevices, "net.scan": auth.PermDevices, "net.ranges": auth.PermDevices, "setPTZModel": auth.PermDevices, "mediaHealth": auth.PermLive, "perf": auth.PermDiag, "perf.lowpower": auth.PermDiag, "dash": auth.PermDiag,

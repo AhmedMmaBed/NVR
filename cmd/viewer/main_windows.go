@@ -72,7 +72,9 @@ func main() {
 		}
 		if err := webui.RuntimeAvailable(); err == nil {
 			creds := credentials.NewSystem()
-			wa := &webui.App{DB: db, Creds: creds, Cat: catalog.New(db, creds), Diag: diag.New(), NewVideo: media.NewMPV, DataDir: dir, Auth: authSvc, HealthStore: health.NewStore(db), Events: events.NewStore(db)}
+			cat := catalog.New(db, creds)
+			cat.Conn = cat.NewConnector() // every connection goes through the Smart Connection Manager
+			wa := &webui.App{DB: db, Creds: creds, Cat: cat, Diag: diag.New(), NewVideo: media.NewMPV, DataDir: dir, Auth: authSvc, HealthStore: health.NewStore(db), Events: events.NewStore(db)}
 			if os.Getenv("NVR_SKIP_MPV") != "" {
 				wa.MediaErr = fmt.Errorf("disabled by NVR_SKIP_MPV")
 			} else {

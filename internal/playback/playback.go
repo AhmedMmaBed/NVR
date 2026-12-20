@@ -79,6 +79,9 @@ type Options struct {
 	OpenTimeout    time.Duration // default 15s
 	SearchTimeout  time.Duration // default 60s (NVR search can be slow)
 	OnChange       func()
+	// OnDrop is told when a lane's stream drops, before it is reopened
+	// (the app uses it to make the connection manager re-plan the route).
+	OnDrop func(cameraID string, err error)
 }
 
 type lane struct {
@@ -380,9 +383,19 @@ func (c *Coordinator) worker(wctx context.Context, l *lane) {
 			if ev.Kind == media.EventPlaying {
 				continue
 			}
-			// stream dropped: re-route at the current cursor
+			// stream dropped: resolve the camera again (the connection
+			// manager may pick another route) and re-route at the current
+			// cursor, so camera and timestamp are kept
 			c.opt.Logf("playback: lane %s stream ended (%q), reopening", l.spec.CameraID, ev.Err)
 			closeSess()
+			if c.opt.OnDrop != nil {
+				c.opt.OnDrop(l.spec.CameraID, errors.New(ev.Err))
+			}
+			if tg, err := c.resolve(l.spec.CameraID); err == nil {
+				c.mu.Lock()
+				l.tg = tg
+				c.mu.Unlock()
+			}
 			c.mu.Lock()
 			if l.view.State == Playing {
 				l.view.State, l.view.Err = Offline, errors.New(ev.Err)

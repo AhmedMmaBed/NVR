@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/ammarnabileg/nvr/internal/media"
+	"github.com/ammarnabileg/nvr/internal/scm"
 )
 
 // MaxClip limits one export: NVR playback arrives at about real time, so a
@@ -115,7 +116,7 @@ func (a *App) runClip(e *exporter, j *clipJob, dir string) {
 	set := func(f func()) { e.mu.Lock(); f(); e.mu.Unlock() }
 	set(func() { j.State = "running" })
 
-	t, err := a.Resolve(j.camID)
+	t, err := a.ResolveFor(j.camID, scm.OpExport)
 	if err != nil {
 		a.clipEnd(e, j, "failed", err)
 		return
