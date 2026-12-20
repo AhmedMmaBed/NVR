@@ -1,4 +1,4 @@
-# NVR Viewer - one-shot setup: installs prerequisites, fetches the code,
+# Onz View - one-shot setup: installs prerequisites, fetches the code,
 # downloads libmpv, builds, runs tests, and starts the app.
 #
 # Run in PowerShell (as Administrator the first time, to install Go/Git):
@@ -159,17 +159,17 @@ if (-not $SkipTests) {
 Step "Building"
 & (Join-Path $Dir "build\windows\build.ps1")
 if (-not $?) { Fail "build failed (output above). Send it as-is." }
-$exe = Join-Path $Dir "dist\NVRViewer\NVRViewer.exe"
-if (-not (Test-Path $exe)) { Fail "NVRViewer.exe was not produced." }
+$exe = Join-Path $Dir "dist\OnzView\OnzView.exe"
+if (-not (Test-Path $exe)) { Fail "OnzView.exe was not produced." }
 
 Step "Done"
 Write-Host "App:        $exe"
-Write-Host "Probe tool: $(Join-Path $Dir 'dist\NVRViewer\nvrprobe.exe')"
+Write-Host "Probe tool: $(Join-Path $Dir 'dist\OnzView\nvrprobe.exe')"
 Write-Host "Log file:   $env:APPDATA\NVRViewer\viewer.log"
-Write-Host "Example:    cd $(Join-Path $Dir 'dist\NVRViewer')"
+Write-Host "Example:    cd $(Join-Path $Dir 'dist\OnzView')"
 Write-Host "            .\nvrprobe.exe -host 192.168.1.100 -user viewer info"
 
 if (-not $NoLaunch) {
-    Step "Starting NVR Viewer"
+    Step "Starting Onz View"
     Start-Process $exe -WorkingDirectory (Split-Path $exe)
 }

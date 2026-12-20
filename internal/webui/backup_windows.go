@@ -16,7 +16,7 @@ import (
 
 var backupMessages = map[error][2]string{
 	backup.ErrPassphrase: {"كلمة سر النسخة غير صحيحة أو الملف تالف", "Wrong backup passphrase or damaged file"},
-	backup.ErrNotBackup:  {"هذا الملف ليس نسخة احتياطية من البرنامج", "This file is not an NVR Viewer backup"},
+	backup.ErrNotBackup:  {"هذا الملف ليس نسخة احتياطية من البرنامج", "This file is not an Onz View backup"},
 	backup.ErrWeakPass:   {fmt.Sprintf("كلمة سر النسخة يجب ألا تقل عن %d حروف", backup.MinPassLen), fmt.Sprintf("Backup passphrase must be at least %d characters", backup.MinPassLen)},
 	backup.ErrNewer:      {"النسخة من إصدار أحدث من البرنامج. حدّث البرنامج على هذا الجهاز أولًا", "Backup is from a newer app version. Update this PC first"},
 }
@@ -41,7 +41,7 @@ func (a *App) backupExport(pass string) (any, error) {
 		return nil, backupErr(err)
 	}
 	home, _ := os.UserHomeDir()
-	out := filepath.Join(home, "Desktop", "NVRViewer-backup-"+time.Now().Format("20060102-1504")+".nvrbk")
+	out := filepath.Join(home, "Desktop", "OnzView-backup-"+time.Now().Format("20060102-1504")+".nvrbk")
 	if err := os.WriteFile(out, buf.Bytes(), 0o600); err != nil {
 		return nil, err
 	}

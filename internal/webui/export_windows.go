@@ -23,7 +23,7 @@ import (
 // Credential Manager (never read here) and the SQLite file is not included.
 func (a *App) exportDiagnostics(report string) (string, error) {
 	home, _ := os.UserHomeDir()
-	out := filepath.Join(home, "Desktop", "NVRViewer-diagnostics-"+time.Now().Format("20060102-150405")+".zip")
+	out := filepath.Join(home, "Desktop", "OnzView-diagnostics-"+time.Now().Format("20060102-150405")+".zip")
 	f, err := os.Create(out)
 	if err != nil {
 		return "", err

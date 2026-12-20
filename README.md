@@ -1,4 +1,4 @@
-# NVR Viewer — عارض أجهزة NVR (Windows x64)
+# Onz View — Intelligent Video Management (Windows x64)
 
 تطبيق سطح مكتب بلغة Go للمشاهدة والمراجعة فقط: لايف حتى 64 كاميرا، ومراجعة 8 كاميرات على تايم لاين موحّد من أجهزة NVR مختلفة. **لا تسجيل ولا تنزيل ولا تصدير**؛ الفيديو يُطلب من الـNVR مباشرة.
 
@@ -9,7 +9,7 @@
 ```
 powershell -ExecutionPolicy Bypass -File build\windows\build.ps1
 ```
-ضع `libmpv-2.dll` (x64) في `build\windows\native\` قبل البناء (انظر docs/NATIVE_DEPENDENCIES.md). الناتج في `dist\NVRViewer\`.
+ضع `libmpv-2.dll` (x64) في `build\windows\native\` قبل البناء (انظر docs/NATIVE_DEPENDENCIES.md). الناتج في `dist\OnzView\`.
 
 ## الاختبارات (أي نظام)
 ```
@@ -17,13 +17,13 @@ go test -race ./...
 ```
 
 ## إضافة أول NVR
-1. شغّل `NVRViewer.exe` ← تبويب «الأجهزة والكاميرات» ← «إضافة جهاز».
+1. شغّل `OnzView.exe` ← تبويب «الأجهزة والكاميرات» ← «إضافة جهاز».
 2. أدخل الاسم، IP، منفذ HTTP (80) وRTSP (554)، حساب بصلاحيتي Live View وRemote Playback. كلمة المرور تُحفظ في Windows Credential Manager.
 3. «اختبار الاتصال» ثم «جلب / مزامنة القنوات».
 4. اللايف: اختر مربعًا (نقرة على شريط عنوانه) ثم نقر مزدوج على كاميرا. نقر مزدوج على شريط العنوان = تكبير بالـMain stream.
 5. المراجعة: أضف حتى 8 كاميرات، اختر التاريخ والوقت ← «فتح المراجعة».
 
-البيانات: `%APPDATA%\NVRViewer\nvr.db` والسجل `viewer.log` (بدون كلمات مرور).
+البيانات: `%APPDATA%\NVRViewer\nvr.db` والسجل `viewer.log` (بدون كلمات مرور). اسم فولدر البيانات فضل NVRViewer عشان التثبيتات القديمة ما تفقدش بياناتها.
 `NVR_HWDEC=no` لفرض الفك البرمجي عند تشخيص مشاكل الـGPU.
 
 ## الوثائق

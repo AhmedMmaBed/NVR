@@ -44,7 +44,7 @@ const (
 
 var (
 	ErrPassphrase = errors.New("wrong passphrase or damaged backup file")
-	ErrNotBackup  = errors.New("not an NVR Viewer backup file")
+	ErrNotBackup  = errors.New("not an Onz View backup file")
 	ErrWeakPass   = fmt.Errorf("passphrase must be at least %d characters", MinPassLen)
 	ErrNewer      = errors.New("backup was made by a newer version of the app; update this PC first")
 )
@@ -101,6 +101,7 @@ func Export(db *sql.DB, creds credentials.Store, pass string, w io.Writer) (Mani
 		return Manifest{}, err
 	}
 	host, _ := os.Hostname()
+	// App id stays "NVRViewer" so backups from before the rename still restore.
 	man := Manifest{App: "NVRViewer", Created: time.Now().UTC(), Host: host, Schema: schema(db), Counts: counts(db)}
 	var secrets []secret
 	rows, err := db.Query(`SELECT name, secret_ref FROM devices`)
@@ -242,7 +243,7 @@ func Stage(data []byte, pass string, creds credentials.Store, dataDir string) (M
 	if err := os.WriteFile(tmp, dbBytes, 0o600); err != nil {
 		return m, err
 	}
-	// must open, be a real NVR Viewer database, and migrate to this version
+	// must open, be a real Onz View database, and migrate to this version
 	db, err := store.Open(tmp)
 	if err != nil {
 		os.Remove(tmp)

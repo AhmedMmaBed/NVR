@@ -33,13 +33,15 @@ func main() {
 	if err != nil {
 		base = "."
 	}
+	// Data folder keeps its original name so existing installs keep their
+	// devices, users and settings after the rename to Onz View.
 	dir := filepath.Join(base, "NVRViewer")
 	_ = os.MkdirAll(dir, 0o700)
 	if f, err := os.OpenFile(filepath.Join(dir, "viewer.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600); err == nil {
 		log.SetOutput(diag.RedactingWriter{W: io.MultiWriter(f)})
 	}
 	defer crashGuard(dir)
-	log.Printf("starting NVR Viewer %s, data dir %s", buildinfo.Version, dir)
+	log.Printf("starting Onz View %s, data dir %s", buildinfo.Version, dir)
 	if v := os.Getenv("NVR_HWDEC"); v != "" { // e.g. "no" to force software, "d3d11va"
 		media.HWDec = v
 	}
@@ -106,10 +108,10 @@ func crashGuard(dir string) {
 }
 
 func fatal(dir, what string, err error) {
-	msg := fmt.Sprintf("NVR Viewer failed (%s):\n%v\n\nLog: %s", what, err, filepath.Join(dir, "viewer.log"))
+	msg := fmt.Sprintf("Onz View failed (%s):\n%v\n\nLog: %s", what, err, filepath.Join(dir, "viewer.log"))
 	log.Print(msg)
 	_ = os.WriteFile(filepath.Join(dir, "crash.txt"), []byte(msg), 0o600)
-	t, _ := syscall.UTF16PtrFromString("NVR Viewer")
+	t, _ := syscall.UTF16PtrFromString("Onz View")
 	m, _ := syscall.UTF16PtrFromString(msg)
 	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(m)), uintptr(unsafe.Pointer(t)), 0x10)
 	os.Exit(1)

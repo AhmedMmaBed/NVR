@@ -104,7 +104,8 @@ func (a *App) Run() error {
 		AutoFocus: true,
 		DataPath:  a.DataDir + `\webview`,
 		WindowOptions: webview2.WindowOptions{
-			Title: "عارض أجهزة NVR", Width: 1440, Height: 900, Center: true,
+			Title: "Onz View", Width: 1440, Height: 900, Center: true,
+			IconId: 1, // RT_GROUP_ICON #1 in build/windows/winres/winres.json
 		},
 	})
 	if a.w == nil {

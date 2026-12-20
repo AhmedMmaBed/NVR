@@ -1,5 +1,5 @@
-# Builds NVR Viewer for Windows, runs the tests, bumps the version and
-# publishes a GitHub Release with the zip (NVRViewer.exe, NVRViewer-debug.exe,
+# Builds Onz View for Windows, runs the tests, bumps the version and
+# publishes a GitHub Release with the zip (OnzView.exe, OnzView-debug.exe,
 # nvrprobe.exe, libmpv-2.dll).
 #
 # Version = latest tag vX.Y.Z + bump:
@@ -99,21 +99,21 @@ jobs:
       - name: Check the binaries
         run: |
           $v = "${{ steps.ver.outputs.version }}"
-          foreach ($f in "NVRViewer.exe", "NVRViewer-debug.exe", "nvrprobe.exe", "libmpv-2.dll") {
-            if (-not (Test-Path "dist\NVRViewer\$f")) { throw "$f missing from the build" }
+          foreach ($f in "OnzView.exe", "OnzView-debug.exe", "nvrprobe.exe", "libmpv-2.dll") {
+            if (-not (Test-Path "dist\OnzView\$f")) { throw "$f missing from the build" }
           }
-          $fv = (Get-Item dist\NVRViewer\NVRViewer.exe).VersionInfo.ProductVersion
-          if ($fv -ne $v) { throw "NVRViewer.exe says version '$fv', expected '$v'" }
-          Write-Host "NVRViewer.exe version $fv"
+          $fv = (Get-Item dist\OnzView\OnzView.exe).VersionInfo.ProductVersion
+          if ($fv -ne $v) { throw "OnzView.exe says version '$fv', expected '$v'" }
+          Write-Host "OnzView.exe version $fv"
 
       - name: Package
         id: pkg
         run: |
           $v = "${{ steps.ver.outputs.version }}"
-          $zip = "NVRViewer-v$v-win-x64.zip"
-          Copy-Item README.md dist\NVRViewer\
-          Compress-Archive -Path dist\NVRViewer\* -DestinationPath $zip -Force
-          $sums = Get-ChildItem dist\NVRViewer\*.exe, dist\NVRViewer\*.dll, $zip |
+          $zip = "OnzView-v$v-win-x64.zip"
+          Copy-Item README.md dist\OnzView\
+          Compress-Archive -Path dist\OnzView\* -DestinationPath $zip -Force
+          $sums = Get-ChildItem dist\OnzView\*.exe, dist\OnzView\*.dll, $zip |
             ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
           $sums | Set-Content SHA256SUMS.txt
           "zip=$zip" >> $env:GITHUB_OUTPUT
@@ -123,17 +123,17 @@ jobs:
           $v = "v${{ steps.ver.outputs.version }}"
           $mpv = Get-Content "$env:RUNNER_TEMP\libmpv-source.txt"
           $notes = @"
-          **NVR Viewer $v** (Windows x64)
+          **Onz View $v** (Windows x64)
 
-          Download ``${{ steps.pkg.outputs.zip }}``, extract it to a folder, run ``NVRViewer.exe``.
-          ``NVRViewer-debug.exe`` is the same app with a console window that shows errors (send its output when reporting a problem).
+          Download ``${{ steps.pkg.outputs.zip }}``, extract it to a folder, run ``OnzView.exe``.
+          ``OnzView-debug.exe`` is the same app with a console window that shows errors (send its output when reporting a problem).
 
           - Branch: ``${{ github.ref_name }}``, commit ``${{ github.sha }}``
           - Video engine: $mpv
           - Needs Microsoft Edge WebView2 Runtime (included in Windows 10/11) and a GPU driver or the Vulkan Runtime (``vulkan-1.dll``).
           "@
           $ghArgs = @("release", "create", $v, "${{ steps.pkg.outputs.zip }}", "SHA256SUMS.txt",
-                    "--target", "${{ github.sha }}", "--title", "NVR Viewer $v",
+                    "--target", "${{ github.sha }}", "--title", "Onz View $v",
                     "--notes", $notes, "--generate-notes")
           if ("${{ steps.ver.outputs.prerelease }}" -eq "true") { $ghArgs += "--prerelease" }
           gh @ghArgs
@@ -144,5 +144,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-output
-          path: dist/NVRViewer
+          path: dist/OnzView
           if-no-files-found: ignore

@@ -59,7 +59,7 @@ func clipDir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	d := filepath.Join(home, "Videos", "NVRViewer")
+	d := filepath.Join(home, "Videos", "OnzView")
 	return d, os.MkdirAll(d, 0o700)
 }
 
@@ -167,7 +167,7 @@ func (a *App) clipEnd(e *exporter, j *clipJob, state string, err error) {
 			f.Close()
 			sum = hex.EncodeToString(h.Sum(nil))
 		}
-		info := fmt.Sprintf("NVR Viewer video export\r\nCamera: %s\r\nFrom: %s\r\nTo: %s\r\nExported by: %s\r\nExported at: %s\r\nFile: %s\r\nSHA-256: %s\r\nStatus: %s\r\n"+
+		info := fmt.Sprintf("Onz View video export\r\nCamera: %s\r\nFrom: %s\r\nTo: %s\r\nExported by: %s\r\nExported at: %s\r\nFile: %s\r\nSHA-256: %s\r\nStatus: %s\r\n"+
 			"The video is the NVR's original stream, not re-encoded. Times are the NVR clock.\r\n",
 			j.Camera, j.From.Local().Format("2006-01-02 15:04:05"), j.To.Local().Format("2006-01-02 15:04:05"), j.User,
 			time.Now().Format("2006-01-02 15:04:05"), filepath.Base(j.Path), sum, state)

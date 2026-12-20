@@ -19,13 +19,13 @@ import (
 
 var unsafeName = regexp.MustCompile(`[\\/:*?"<>|\x00-\x1f]+`)
 
-// snapshotDir: Pictures\NVRViewer (created on first use).
+// snapshotDir: Pictures\OnzView (created on first use).
 func snapshotDir() (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
 	}
-	d := filepath.Join(home, "Pictures", "NVRViewer")
+	d := filepath.Join(home, "Pictures", "OnzView")
 	return d, os.MkdirAll(d, 0o700)
 }
 
